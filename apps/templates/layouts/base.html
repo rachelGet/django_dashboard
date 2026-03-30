@@ -1,0 +1,96 @@
+<!--
+=========================================================
+* * Black Dashboard - v1.0.1
+=========================================================
+
+* Product Page: https://www.creative-tim.com/product/black-dashboard
+* Copyright 2019 Creative Tim (https://www.creative-tim.com)
+
+
+* Coded by Creative Tim
+
+=========================================================
+
+* The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="apple-touch-icon" sizes="76x76" href="{{ ASSETS_ROOT }}/img/apple-icon.png">
+    <link rel="icon" type="image/png" href="{{ ASSETS_ROOT }}/img/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Poppins:wght@200;300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <title>
+        BackOffice DashBoard - {% block title %}{% endblock %} | AppSeed
+    </title>
+    <meta name="description" content="{% block meta_description %}BackOffice Dashboard for news management and analytics.{% endblock %}">
+    <meta name="robots" content="{% block meta_robots %}noindex, nofollow{% endblock %}">
+    <!--     Fonts and icons     -->
+    <link href="https://use.fontawesome.com/releases/v5.0.6/css/all.css" rel="stylesheet">
+    <!-- Nucleo Icons -->
+    <link href="{{ ASSETS_ROOT }}/css/nucleo-icons.css" rel="stylesheet"/>
+    <!-- CSS Files -->
+    <link href="{{ ASSETS_ROOT }}/css/black-dashboard.css?v=1.0.0" rel="stylesheet"/>
+    <link href="{{ ASSETS_ROOT }}/css/theme-switcher.css" rel="stylesheet"/>
+    <!-- CSS Just for demo purpose, don't include it in your project -->
+    {% block stylesheets %}{% endblock stylesheets %}
+        
+</head>
+<body class="">
+    <video id="background-page" class="background-page" autoplay muted loop aria-hidden="true">
+    <source src="/static/assets/img/background.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+    </video>
+    <div class="wrapper">
+        <button
+            class="btn"
+            id="toggle-sidebar"
+            aria-label="Toggle sidebar navigation"
+            style="z-index:4; cursor:pointer !important; position: absolute; top: 4%; left: 1.5%; background: radial-gradient(circle, rgb(80, 92, 104) 10%, rgb(152, 181, 225) 50%); padding: 10px 15px; display: flex; text-align: center; font-size: 19px; color: white; box-shadow: rgb(47, 47, 77) 0.5em 1em 2em 0em inset, rgb(0, 0, 0) 0.5em 0.2em 2em -0.7em; border-radius: 17em; border: 0rem solid transparent;">
+            <span class="menu-icon">
+                <i class="tim-icons icon-bullet-list-67"></i>
+            </span>
+        </button>
+        {% include 'includes/sidebar.html' %}
+
+        <div class="main-panel">
+
+            {% include 'includes/navigation.html' %}
+
+            {% block content %}{% endblock content %}
+
+            {% include 'includes/footer.html' %}
+
+        </div>
+    </div>
+
+    {% include 'includes/fixed-plugin.html' %}
+
+    {% include 'includes/scripts.html' %}
+
+    <!-- Specific Page JS goes HERE  -->
+    {% block javascripts %}
+    {% endblock javascripts %}
+      <script>
+        const video = document.getElementById('background-page');
+        video.playbackRate = 0.2;
+      </script>
+      <script>
+        const toggleButton = document.getElementById('toggle-sidebar');
+        const sidebar = document.querySelector('.sidebar');
+
+        toggleButton.addEventListener('click', () => {
+            if (sidebar.style.display === 'none') {
+                sidebar.style.display = 'block';
+            } else {
+                sidebar.style.display = 'none';
+            }
+        });
+      </script>
+</body>
+</html>

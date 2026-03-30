@@ -1,0 +1,626 @@
+{% extends "layouts/base.html" %}
+{% block title %} News Table {% endblock %}
+
+<!-- Specific Page CSS goes HERE  -->
+{% block stylesheets %}
+{% endblock stylesheets %}
+
+{% block content %}
+    <div class="content">
+{#    Instructions Alert #}
+        <div class="alert alert-success" role="alert" style="margin-bottom: 45px">
+        In the Sitemap Child View, you can view all available records and detailed information for a specific record in the database. Note that while you can see the details, editing any fields is not possible from this view. Users can search for specific records using the search bar and filter records by a specific date and time (year, month, day, and hour).
+        </div>
+        <h1>SitemapChild Table</h1>
+{#        Menu div      #}
+        <div class="menu-content" style="margin-bottom: 50px">
+            <div style="display: flex; width: 100%; height: 110px; margin-bottom: 20px">
+                    <div class="card" style="height: 100%; padding: 15px 20px;">
+                        <p style="margin-left: 15px">Hide Columns</p>
+                      <div class="card-body" style="display: flex; flex-direction: row; gap:25px">
+                        <div class="form-check">
+                            <label class="form-check-label">
+                                <input class="form-check-input" type="checkbox" value="sitemap_id">
+                                    Sitemap Id
+                                <span class="form-check-sign">
+                                    <span class="check"></span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <div class="form-check">
+                            <label class="form-check-label">
+                                <input class="form-check-input" type="checkbox" value="url" >
+                                Url
+                                <span class="form-check-sign">
+                                    <span class="check"></span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <label class="form-check-label">
+                                <input class="form-check-input" type="checkbox" value="updatedat">
+                                Updated_at
+                                <span class="form-check-sign">
+                                    <span class="check"></span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <label class="form-check-label">
+                                <input class="form-check-input" type="checkbox" value="isregistered">
+                                Is Registered
+                                <span class="form-check-sign">
+                                    <span class="check"></span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <label class="form-check-label">
+                                <input class="form-check-input" type="checkbox" value="isprocessed">
+                                Is Processed
+                                <span class="form-check-sign">
+                                    <span class="check"></span>
+                                </span>
+                            </label>
+                        </div>
+                      </div>
+                    </div>
+                </div>
+            <div class="menu-content-row1">
+                <div style="margin-right: 25px">
+                    <p style="margin-bottom: 25px">Search Bar</p>
+                <div class="form" id="searchForm">
+                  <select id="column" name="column" class="btn btn-simple btn-github">
+                  <option value="url">url</option>
+                  <option value="sitemap_id">S_id</option>
+                  </select>
+                  <input list="browsers" name="browser" id="search" placeholder="Search any ..." class="form-control form-input">
+                  <datalist id="browsers">
+                  </datalist>
+                  <input type="submit" value="submit" id="submitBar" class="btn btn-simple btn-github">
+                </div>
+                <fieldset class="boolean-fields">
+                  <legend>Bolean options:</legend>
+                  <div style="margin: 0px 15px; display: flex; position: relative;gap: 45px; margin-top: 25px;">
+                    <div class="form-check form-check-radio">
+                      <label class="form-check-label">
+                        <input type="radio" id="isregistered" name="drone" value="none" class="form-check-input"  onclick="toggleRadioState(this)" />
+                        <label class="form-check-sign" for="isregistered">Is Registered</label>
+                      </label>
+                    </div>
+                    <div class="form-check form-check-radio" style="display: grid;">
+                      <label class="form-check-label">
+                        <input type="radio" id="isprocessed" name="drone" value="none" class="form-check-input"  onclick="toggleRadioState(this)" />
+                        <label class="form-check-sign" for="isprocessed">Is Processed</label>
+                      </label>
+                    </div>
+                    </div>
+                </fieldset>
+                </div>
+                <div><p style="margin-bottom: 25px">Ranges Input</p>
+                    <div style="display: flex; flex-direction: row;gap:40px; margin-right: 25px">
+                        <input type="range" class="win10-thumb" id="sliderYears" min="2017" max="2024" step="1" />
+                        <input type="number" id="inputSliderYears" min="2017" max="2024" value="2020" style="background: transparent; border: 0px solid transparent; color: white;position: absolute;top:430px; font-size: 10px" />
+
+                        <input type="range" class="win10-thumb" id="sliderMonth" min="1" max="12" step="1" />
+                        <input type="text" id="inputSliderMonth" value="May" style="background: transparent; border: 0px solid transparent; color: white; position: absolute; top:430px; right: 250px; font-size: 10px" readonly />
+
+                    </div>
+                    <div style="margin-right: 25px">
+                        <input type="range" id="dateRangeSlider" min="0" max="100" step="1" style="width: 100%;"/>
+                        <input type="text" id="dateDisplay" style="background: transparent; border: 0px solid transparent; color: white; position: absolute; top:497px;  right: 461px; font-size: 10px" readonly />
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-default btn-round animation-on-hover" style="margin-left: 90%; padding: 5px 40px; margin-top: -865px;"  onclick="resetForm()">Reset</button>
+
+{#       Table Card     #}
+        <div class="card card-tasks" style="height: 750px">
+            <div class="card-body" style="height: 750px">
+                <div class="table-full-width table-responsive">
+                    <table class="table tablesorter" id="tableTable">
+                        <colgroup>
+                           <col span="1" id="sitemap_id" style="width: fit-content !important;">
+                           <col span="1" id="url" style="width: fit-content !important;">
+                           <col span="1" id="updatedat" style="width: fit-content !important;">
+                           <col span="1" id="isregistered" style="width: fit-content !important;">
+                           <col span="1" id="isprocessed" style="width: fit-content !important;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th id="sitemap_id" style="width: fit-content">Sitemap ID</th>
+                                <th id="url">Url</th>
+                                <th id="updatedat">Updated_at</th>
+                                <th id="isregistered">IsRegistered</th>
+                                <th id="isprocessed">IsProcessed</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sitemap in form %}
+                            <tr>
+                                <td>{{ sitemap.sitemap_id }}</td>
+                                <td class="url" title={{ sitemap.url }}><button class="btn btn-secondary btn-link" onclick="myFunction(this.parentNode)"><i class="tim-icons icon-link-72" style="font-size: 1em;"></i></button></td>
+                                <td>{{ sitemap.updatedat }}</td>
+                                <td>
+                                    {% if sitemap.isregistered %}
+                                        <i class="fa fa-check-circle" style="color: #82fa84;"></i> <!-- Icon for True -->
+                                    {% else %}
+                                        <i class="fa fa-times-circle" style="color: #ff3d4d;"></i> <!-- Icon for False -->
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if sitemap.isprocessed %}
+                                        <i class="fa fa-check-circle" style="color: #82fa84;"></i> <!-- Icon for True -->
+                                    {% else %}
+                                        <i class="fa fa-times-circle" style="color: #ff3d4d;"></i> <!-- Icon for False -->
+                                    {% endif %}
+                                </td>
+                                <td title={{ sitemap.url }}>
+                                    <button class="btn btn-secondary btn-link" onclick="displayResponse(this.parentNode)" style="padding: 0px 0px; margin: 10px;"> <i class="tim-icons icon-simple-add" style="font-size: 0.8em;"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="10">No news available.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+{#       Carusel < ... 766 pages ... >#}
+        <div style="width: 100%; display: flex; justify-content: center; align-items: center;">
+            <nav aria-label="...">
+                <span class="pagination">
+                    {% if form.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page=1"><i class="tim-icons icon-double-left"></i> first</a></li>
+                        <li class="page-item"><a class="page-link" href="?page={{ form.previous_page_number }}"> <i class="tim-icons icon-minimal-left"></i> previous</a></li>
+                    {% endif %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ form.number }}<span class="sr-only">(current)</span>
+                        </span>
+                    </li>
+                    <li class="page-item"><a class="page-link" href="">{{ form.paginator.num_pages }}</a></li>
+
+                    {% if form.has_next %}
+                        <li class="page-item"><a class="page-link"  href="?page={{ form.next_page_number }}">next <i class="tim-icons icon-minimal-right"></i></a></li>
+                        <li class="page-item"><a class="page-link"  href="?page={{ form.paginator.num_pages }}">last <i class="tim-icons icon-double-right"></i></a></li>
+                    {% endif %}
+                </span>
+            </nav>
+        </div>
+{#       Detail PopUp#}
+        <div id="infoModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div id="modal-body">
+                    <!-- The AJAX response will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+
+{% endblock content %}
+
+{% block javascripts %}
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+{#    Ascendiente y Descenndiente function#}
+    <script>
+    function sortTable(column, order) {
+        const table = document.getElementById('myTable');
+        const rowsArray = Array.from(table.rows);
+
+        rowsArray.sort((rowA, rowB) => {
+            const cellA = rowA.querySelector(`td:nth-child(${column})`).innerText.toLowerCase();
+            const cellB = rowB.querySelector(`td:nth-child(${column})`).innerText.toLowerCase();
+
+            if (order === 'asc') {
+                return cellA > cellB ? 1 : -1;
+            } else {
+                return cellA < cellB ? 1 : -1;
+            }
+        });
+
+        // Re-append the sorted rows to the table
+        rowsArray.forEach(row => table.appendChild(row));
+    }
+
+    // Event listeners for table headers
+    document.querySelectorAll('th').forEach((header, index) => {
+        header.addEventListener('click', function () {
+            let order = this.getAttribute('data-order');
+            let text = this.innerHTML;
+            text = text.slice(0, -1);
+
+            if (order === 'desc') {
+                sortTable(index + 1, 'asc'); // Sorting in ascending order
+                this.setAttribute('data-order', 'asc');
+                text += '  &#9660'; // Down arrow
+            } else {
+                sortTable(index + 1, 'desc'); // Sorting in descending order
+                this.setAttribute('data-order', 'desc');
+                text += '  &#9650'; // Up arrow
+            }
+
+            // Remove sort indicators from other columns
+            document.querySelectorAll('th').forEach(th => {
+                if (th !== this) {
+                    th.innerHTML = th.innerHTML.replace(' &#9650', '').replace(' &#9660', '');
+                    th.setAttribute('data-order', 'desc');
+                }
+            });
+
+            this.innerHTML = text;
+        });
+    });
+    </script>
+{#    Copy Clipboard func   #}
+    <script>
+        function myFunction(element) {
+        var url = element.title;
+        navigator.clipboard.writeText(url).then(() => {
+          Swal.fire({
+              position: "t",
+              icon: "success",
+              title: "copy in clipboard",
+              showConfirmButton: false,
+              timer: 1500
+            });
+        }).catch((error) => {
+          console.error("Error copying URL: ", error);
+        });
+
+        }
+        function resetForm(){
+            window.location.reload(true);
+        }
+    </script>
+{#   Details Function    #}
+    <script>
+        function showPopup(url) {
+            var newsId =url.replaceAll("https://news.bitcoin.com/", "")
+            $.ajax({
+                url: '/scrapingcn/sitemapchild/search_related_records/' + encodeURIComponent(newsId) + '/',
+                method: 'GET',
+                success: function(data) {
+                    $('#modal-body').append(data);
+                    $('#infoModal').show();
+                },
+                error: function(error) {
+                    alert("There was an error fetching the related records:", error);
+                }
+            });
+        }
+
+        $(document).on('click', '.close', function() {
+            $('#infoModal').hide();
+        });
+        $(window).on('click', function(event) {
+            if (event.target === document.getElementById('infoModal')) {
+                $('#infoModal').hide();
+            }
+        });
+
+        function displayResponse(parentNode) {
+            var id = parentNode.title
+            showPopup(id)
+        }
+    </script>
+{#   Form Searcher   #}
+    <script>
+    $(document).ready(function() {
+        $('#column').change(function() {
+            var selectedColumnId = $(this).val();
+            var datalist = $('#browsers');
+            datalist.empty();
+
+            var columnIndex = $('#tableTable thead th').filter(function() {
+                return $(this).attr('id') === selectedColumnId;
+            }).index();
+
+            if (columnIndex === -1) {
+                console.error("Column not found");
+                return;
+            }
+
+            var values = new Set();
+            $('#tableTable tbody tr').each(function() {
+                var cellValue;
+
+                if (selectedColumnId === 'id' || selectedColumnId === 'url') {
+                    cellValue = $(this).find('td').eq(columnIndex).attr('title') || 'not found';
+                } else {
+                    cellValue = $(this).find('td').eq(columnIndex).text().trim();
+                }
+                values.add(cellValue);
+            });
+
+            values.forEach(function(value) {
+                datalist.append('<option value="' + value + '">');
+            });
+        });
+
+        $('#submitBar').click(function(event) {
+            event.preventDefault();
+            var selectedColumnId = $('#column').val();
+            const text = selectedColumnId === 'url' ? 'https://news.bitcoin.com/' : selectedColumnId ==='sitemap_id  ? 'https://news.bitcoin.com/' : undefined;
+            var searchValue = (selectedColumnId === 'url'|| selectedColumnId ==='sitemap_id') ? $('#search').val().trim().replace(text, "") : $('#search').val().trim();
+            alert(searchValue)
+            $.ajax({
+                url: '/scrapingcn/sitemapchild/search/' + selectedColumnId + '/' + encodeURIComponent(searchValue),
+                method: 'GET',
+                success: function(data) {
+                    var $tbody = $('#tableTable tbody');
+                    $tbody.empty();
+
+                    if (data.length > 0) {
+                        data.forEach(function(record) {
+                            var row = $('<tr>');
+                            Object.keys(record).forEach(function(key) {
+                                var value = record[key];
+                                if (key === 'url') {
+                                    const class_button ='btn-link';
+                                    const icon_name = 'icon-link-72';
+                                    row.append(`<td class="${key}" title="${value}">
+                                                    <button class="btn btn-secondary ${class_button}" onclick="myFunction(this.parentNode)" style="padding: 5px 5px;">
+                                                        <i class="tim-icons ${icon_name}" style="font-size: 0.8em;"></i>
+                                                    </button>
+                                                  </td>`); }
+
+                                else if (['isregistered', 'isprocessed'].includes(key))  {
+                                    const icon = value ? '<i class="fa fa-check-circle" style="color: #82fa84;"></i>' : '<i class="fa fa-times-circle" style="color: #ff3d4d"></i>';
+                                    row.append(`<td>${icon}</td>`); }
+
+                                else {
+                                    row.append(`<td>${value}</td>`);
+                                }
+                            });
+
+                            row.append(`<td title="${record.url}">
+                                          <button class="btn btn-secondary btn-link" onclick="displayResponse(this.parentNode)" style="padding: 0px 0px;">
+                                              <i class="tim-icons icon-simple-add" style="font-size: 0.8em;"></i>
+                                          </button>
+                                        </td>`);
+
+                            $tbody.append(row);
+                        });
+                    } else {
+                        $tbody.append('<tr colspan="100%">No records found</tr>');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error fetching records:', status, error, xhr);
+                }
+            });
+        });
+    });
+    </script>
+{#   Hide Columns    #}
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        function updateColumnVisibility() {
+            document.querySelectorAll('.form-check-input').forEach(checkbox => {
+                const columnId = checkbox.value;
+                const isChecked = checkbox.checked;
+                const col = document.querySelector(`col#${columnId}`);
+                const header = document.querySelector(`th#${columnId}`);
+                const cells = document.querySelectorAll(`#tableTable td:nth-child(${Array.from(document.querySelectorAll('#tableTable th')).findIndex(th => th.id === columnId) + 1})`);
+                if (col) col.style.display = isChecked ? 'none' : ''; // Invertido: Visible si marcado
+                if (header) header.style.display = isChecked ? 'none' : ''; // Invertido: Visible si marcado
+                cells.forEach(cell => cell.style.display = isChecked ? 'none' : ''); // Invertido: Visible si marcado
+            });
+        }
+
+        // Inicializa la visibilidad de las columnas
+        updateColumnVisibility();
+
+        // Agrega listeners para los cambios en los checkboxes
+        document.querySelectorAll('.form-check-input').forEach(checkbox => {
+            checkbox.addEventListener('change', updateColumnVisibility);
+        });
+    });
+    </script>
+{#   Range Searchers   #}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const rangeSlider = document.getElementById('sliderYears');
+            const inputSlider = document.getElementById('inputSliderYears');
+
+            const bgInit = (element, val = 2017, min = 2017, max = 2024, color = 'transparent') => {
+                const valBg = (val - min) / (max - min) * 100;
+                element.style.background = `transparent`;
+            };
+
+            // Pre Init - Initialize background on page load
+            const preInit = () => {
+                const val = Number(rangeSlider.value);
+                const min = Number(rangeSlider.min);
+                const max = Number(rangeSlider.max);
+                bgInit(rangeSlider, val, min, max);
+            };
+
+            // Update range input when number input changes
+            inputSlider.addEventListener('input', function() {
+                let val = Number(inputSlider.value);
+                const min = Number(inputSlider.min);
+                const max = Number(inputSlider.max);
+
+                // input and adjust if necessary
+                if (val > max) {
+                    val = max;
+                    inputSlider.value = val;
+                }
+
+                if (val < min) {
+                    val = min;
+                    inputSlider.value = val;
+                }
+
+                // Update background and slider range
+                bgInit(rangeSlider, val, min, max);
+                rangeSlider.value = val;
+            });
+
+            // Update number input when range slider changes
+            rangeSlider.addEventListener('input', function() {
+                const val = Number(rangeSlider.value);
+                const min = Number(rangeSlider.min);
+                const max = Number(rangeSlider.max);
+
+                // Update background and input field
+                bgInit(rangeSlider, val, min, max);
+                inputSlider.value = val;
+            });
+
+            // Initialize the slider background on load
+            preInit();
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+        const rangeSlider = document.getElementById('sliderMonth');
+        const inputSlider = document.getElementById('inputSliderMonth');
+
+        // Array de nombres de meses
+        const monthNames = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+
+        // Función para actualizar el campo de texto y el slider
+        const updateMonthDisplay = (val) => {
+            const monthName = monthNames[val - 1]; // El índice es val - 1 ya que el array es 0-indexado
+            inputSlider.value = monthName;
+        };
+
+        // Pre Init - Inicializa el valor del mes en la carga de la página
+        const preInit = () => {
+            const val = Number(rangeSlider.value);
+            updateMonthDisplay(val);
+        };
+
+        // Actualizar el campo de texto cuando el slider cambia
+        rangeSlider.addEventListener('input', function() {
+            const val = Number(rangeSlider.value);
+            updateMonthDisplay(val);
+        });
+
+        // Inicializar la visualización del mes en la carga
+        preInit();
+    });
+    </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const $slider = document.getElementById('dateRangeSlider');
+        const $dateDisplay = document.getElementById('dateDisplay');
+
+        // Define your start and end dates (these should be in ISO format)
+        const startDate = new Date('{{ start_date|escapejs }}');
+        const endDate = new Date('{{ end_date|escapejs }}');
+
+        const startTimestamp = startDate.getTime();
+        const endTimestamp = endDate.getTime();
+
+        // Set the range slider's min, max, and step values
+        $slider.min = startTimestamp;
+        $slider.max = endTimestamp;
+        $slider.step = (endTimestamp - startTimestamp) / 100; // Adjust as needed
+
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            return date.toISOString().split('T')[0];
+        }
+
+        function updateDisplay(value) {
+            $dateDisplay.value = formatDate(parseInt(value, 10));
+        }
+
+        // Initialize the display with the starting value
+        updateDisplay($slider.value);
+
+        // Update the display when the slider value changes
+        $slider.addEventListener('input', function() {
+            updateDisplay(this.value);
+        });
+    });
+    </script>
+
+    <script>
+    function toggleRadioState(radio) {
+        if (radio.value.includes('none')) {
+            radio.value = 'true';
+            updateRadioColor(radio, 'var(--green)');
+            setTableValue(radio.id, 'True');
+        } else if (radio.value.includes('true')) {
+            radio.value = 'false';
+            updateRadioColor(radio, 'var(--red)');
+            setTableValue(radio.id, 'False');
+        } else if (radio.value.includes('false')) {
+            radio.value = 'none';
+            radio.checked = false;
+            window.location.reload(true);
+        }
+
+    }
+    function setTableValue(selectedColumnId, searchValue){
+            $.ajax({
+                url: '/scrapingcn/sitemapchild/search/' + selectedColumnId + '/' + encodeURIComponent(searchValue) + '/',
+                method: 'GET',
+                success: function(data) {
+                    var $tbody = $('#tableTable tbody');
+                    $tbody.empty();
+
+                    if (data.length > 0) {
+                        data.forEach(function(record) {
+                            var row = $('<tr>');
+                            Object.keys(record).forEach(function(key) {
+                                var value = record[key];
+                                if (key === 'url') {
+                                    const class_button ='btn-link';
+                                    const icon_name = 'icon-link-72';
+                                    row.append(`<td class="${key}" title="${value}">
+                                                    <button class="btn btn-secondary ${class_button}" onclick="myFunction(this.parentNode)" style="padding: 5px 5px;">
+                                                        <i class="tim-icons ${icon_name}" style="font-size: 0.8em;"></i>
+                                                    </button>
+                                                  </td>`); }
+
+                                else if (['isregistered', 'isprocessed'].includes(key))  {
+                                    const icon = value ? '<i class="fa fa-check-circle" style="color: #82fa84;"></i>' : '<i class="fa fa-times-circle" style="color: #ff3d4d"></i>';
+                                    row.append(`<td>${icon}</td>`); }
+
+                                else {
+                                    row.append(`<td>${value}</td>`);
+                                }
+                            });
+
+                            row.append(`<td title="${record.url}">
+                                          <button class="btn btn-secondary btn-link" onclick="displayResponse(this.parentNode)" style="padding: 0px 0px;">
+                                              <i class="tim-icons icon-simple-add" style="font-size: 0.8em;"></i>
+                                          </button>
+                                        </td>`);
+
+                            $tbody.append(row);
+                        });
+                    } else {
+                        $tbody.append('<tr colspan="100%">No records found</tr>');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error fetching records:', status, error, xhr);
+                }
+            });
+    }
+    function updateRadioColor(radio, color) {
+        const formCheckSign = radio.nextElementSibling;
+        formCheckSign.style.setProperty('--radio-color', color);
+    }
+    </script>
+{% endblock javascripts %}

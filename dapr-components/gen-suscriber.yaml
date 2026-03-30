@@ -1,0 +1,44 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: generator-subscriber
+spec:
+  type: pubsub.rabbitmq-pubsub-pluggable
+  version: v1
+  metadata:
+    - name: connectionString
+      value: "amqp://generator-subscriber:10071981@192.168.10.3:5432"
+    - name: durable
+      value: "true"
+    - name: deletedWhenUnused
+      value: "false"
+    - name: reconnectWait
+      value: "1"
+    - name: concurrencyMode
+      value: "single"
+    - name: autoAck
+      value: "false"
+    - name: exchangeKind
+      value: "fanout"
+    - name: exchangeName
+      value: "generator.events.exchange"
+    - name: enableDeadLetter
+      value: "true"
+    - name: deadLetterQueueAttributes
+      value: '{"x-dead-letter-exchange": "generator.events.exchange", "x-queue-type": "quorum", "x-message-ttl": 5}'
+    - name: queueAttributes
+      value: '{"x-queue-type": "quorum"}'
+    - name: replicasByQueue
+      value: "0"
+    - name: bindingWithExchange
+      value: ""
+    - name: maxNumberPoolChannel
+      value: "100"
+    - name: prefetchCount
+      value: "50"
+    - name: enableTracing
+      value: "false"
+    - name: metricsPort
+      value: "0"
+scopes:
+  - generator-api

@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: django-config-backoffice
+  namespace: market-sentiment
+data:
+  DJANGO_SETTINGS_MODULE: "core.settings"
+  DJANGO_ALLOWED_HOSTS: "192.168.10.3,localhost,127.0.0.1"
+
+  # Otras variables de entorno que necesites
+  # EJEMPLO:
+  # ALLOWED_HOSTS: "your_domain_or_ip"

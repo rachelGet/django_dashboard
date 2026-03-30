@@ -1,0 +1,403 @@
+
+    <aside class="sidebar" style="display: none" role="navigation" aria-label="Main navigation">
+        <!--
+          Tip 1: You can change the color of the sidebar using: data-color="blue | green | orange | red"
+      -->
+        <div class="sidebar-wrapper">
+            <div class="logo">
+                <div class="container-icon">
+                  <div class="text-icon"></div>
+                </div>
+            </div>
+            <div class="layout has-sidebar fixed-sidebar fixed-header" style="margin-top: 25px">
+            <aside id="sidebar" class="sidebar break-point-lg has-bg-image" style="width: 100%;margin: 0px;background: none;box-shadow: none;position: relative">
+            <div class="sidebar-layout">
+              <div class="sidebar-content">
+                <nav class="menu open-current-submenu">
+                  <ul>
+                    <li class="menu-header"><span> GENERAL </span></li>
+                    <li class="{% if 'index' in segment %} active {% endif %} menu-item">
+                      <a href="/index.html">
+                        <span class="menu-icon">
+                          <i class="tim-icons icon-chart-pie-36"></i>
+                        </span>
+                        <span class="menu-title">Dashboard</span>
+                      </a>
+                    </li>
+                    <li class="{% if 'form' in segment %} active {% endif %} menu-item ">
+                      <a href="{% url 'report_error:report_list' %}">
+                        <span class="menu-icon">
+                          <i class="tim-icons icon-pencil"></i>
+                        </span>
+                        <span class="menu-title">Notifications</span>
+                      </a>
+                    </li>
+                    <li class="{% if 'news_controler' in segment %} active {% endif %} menu-item ">
+                      <a href="{% url 'news_controler:report_list' %}">
+                        <span class="menu-icon">
+                          <i class="tim-icons icon-single-copy-04"></i>
+                        </span>
+                        <span class="menu-title">Post News</span>
+                      </a>
+                    </li>
+                    <li class="{% if 'news_controler' in segment %} active {% endif %} menu-item ">
+                      <a href="{% url 'news_controler:main_template' %}">
+                        <span class="menu-icon">
+                          <i class="tim-icons icon-tap-02"></i>
+                        </span>
+                        <span class="menu-title">Edit Tags</span>
+                      </a>
+                    </li>
+                    <li class="menu-header" style="margin-top: 30px"><span> RAW NEWS </span></li>
+                    <li class="{% if 'table' in segment %} active {% endif %} menu-item sub-menu" id="dropdown-main">
+                      <a href="#">
+                        <span class="menu-icon">
+                          <i class="tim-icons icon-components"></i>
+                        </span>
+                        <span class="menu-title">Cointelegrapht</span>
+                      </a>
+                      <div class="sub-menu-list">
+                        <ul>
+                          <li class="menu-item">
+                            <a href="{% url 'scraping:news_table' %}">
+                              <span class="menu-title">Google maps</span>
+                            </a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="{% url 'scraping:sitemapchild_table' %}">
+                              <span class="menu-title">Open street map</span>
+                            </a>
+                          </li>
+                        </ul>
+                      </div>
+                    </li>
+{#                    <li class="menu-item" style="margin-top: 75px">#}
+{#                        <a href="{% url 'login' %}">#}
+{#                          <span class="menu-icon">#}
+{#                            <i class="tim-icons icon-button-power"></i>#}
+{#                          </span>#}
+{#                          <span class="menu-title">Logout</span>#}
+{#                        </a>#}
+{#                    </li>#}
+                  </ul>
+                </nav>
+              </div>
+            </div>
+          </aside>
+        </div>
+        </div>
+    </aside>
+<!-- Sidebar Scripts -->
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <script>
+    class TextScramble {
+      constructor(el) {
+        this.el = el
+        this.chars = '!<>-_\\/[]{}—=+*^?#________'
+        this.update = this.update.bind(this)
+      }
+      setText(newText) {
+        const oldText = this.el.innerText
+        const length = Math.max(oldText.length, newText.length)
+        const promise = new Promise((resolve) => this.resolve = resolve)
+        this.queue = []
+        for (let i = 0; i < length; i++) {
+          const from = oldText[i] || ''
+          const to = newText[i] || ''
+          const start = Math.floor(Math.random() * 40)
+          const end = start + Math.floor(Math.random() * 40)
+          this.queue.push({ from, to, start, end })
+        }
+        cancelAnimationFrame(this.frameRequest)
+        this.frame = 0
+        this.update()
+        return promise
+      }
+      update() {
+        let output = ''
+        let complete = 0
+        for (let i = 0, n = this.queue.length; i < n; i++) {
+          let { from, to, start, end, char } = this.queue[i]
+          if (this.frame >= end) {
+            complete++
+            output += to
+          } else if (this.frame >= start) {
+            if (!char || Math.random() < 0.28) {
+              char = this.randomChar()
+              this.queue[i].char = char
+            }
+            output += `<span class="dud">${char}</span>`
+          } else {
+            output += from
+          }
+        }
+        this.el.innerHTML = output
+        if (complete === this.queue.length) {
+          this.resolve()
+        } else {
+          this.frameRequest = requestAnimationFrame(this.update)
+          this.frame++
+        }
+      }
+      randomChar() {
+        return this.chars[Math.floor(Math.random() * this.chars.length)]
+      }
+    }
+
+    const phrases = [
+      'Hello,',
+      'User {{ user.username|lower }} !',
+    ]
+
+    const el = document.querySelector('.text-icon')
+    const fx = new TextScramble(el)
+
+    let counter = 0
+    const next = () => {
+      fx.setText(phrases[counter]).then(() => {
+        setTimeout(next, 1000)
+      })
+      counter = (counter + 1) % phrases.length
+    }
+
+    next()
+    </script>
+    <script>
+    const ANIMATION_DURATION = 300;
+
+    const SIDEBAR_EL = document.getElementById("sidebar");
+
+    const SUB_MENU_ELS = document.querySelectorAll(".menu > ul > .menu-item.sub-menu");
+
+    const FIRST_SUB_MENUS_BTN = document.querySelectorAll(".menu > ul > .menu-item.sub-menu > a");
+
+    const INNER_SUB_MENUS_BTN = document.querySelectorAll(".menu > ul > .menu-item.sub-menu .menu-item.sub-menu > a");
+
+    function PopperObject(reference, popperTarget) {
+        this.instance = null;
+        this.reference = reference;
+        this.popperTarget = popperTarget;
+
+        this.init(reference, popperTarget);
+    }
+
+    PopperObject.prototype.init = function (reference, popperTarget) {
+        var self = this;
+        this.reference = reference;
+        this.popperTarget = popperTarget;
+        this.instance = Popper.createPopper(this.reference, this.popperTarget, {
+            placement: "right",
+            strategy: "fixed",
+            resize: true,
+            modifiers: [
+                {
+                    name: "computeStyles",
+                    options: {
+                        adaptive: false
+                    }
+                },
+                {
+                    name: "flip",
+                    options: {
+                        fallbackPlacements: ["left", "right"]
+                    }
+                }
+            ]
+        });
+
+        document.addEventListener("click", function (e) {
+            self.clicker(e, self.popperTarget, self.reference);
+        }, false);
+
+        var ro = new ResizeObserver(function () {
+            self.instance.update();
+        });
+
+        ro.observe(this.popperTarget);
+        ro.observe(this.reference);
+    };
+
+    PopperObject.prototype.clicker = function (event, popperTarget, reference) {
+        if (
+            SIDEBAR_EL.classList.contains("collapsed") &&
+            !popperTarget.contains(event.target) &&
+            !reference.contains(event.target)
+        ) {
+            this.hide();
+        }
+    };
+
+    PopperObject.prototype.hide = function () {
+        this.instance.state.elements.popper.style.visibility = "hidden";
+    };
+
+    function Poppers() {
+        this.subMenuPoppers = [];
+        this.init();
+    }
+
+    Poppers.prototype.init = function () {
+        var self = this;
+        SUB_MENU_ELS.forEach(function (element) {
+            self.subMenuPoppers.push(
+                new PopperObject(element, element.lastElementChild)
+            );
+            self.closePoppers();
+        });
+    };
+
+    Poppers.prototype.togglePopper = function (target) {
+        if (window.getComputedStyle(target).visibility === "hidden")
+            target.style.visibility = "visible";
+        else target.style.visibility = "hidden";
+    };
+
+    Poppers.prototype.updatePoppers = function () {
+        this.subMenuPoppers.forEach(function (element) {
+            element.instance.state.elements.popper.style.display = "none";
+            element.instance.update();
+        });
+    };
+
+    Poppers.prototype.closePoppers = function () {
+        this.subMenuPoppers.forEach(function (element) {
+            element.hide();
+        });
+    };
+
+    function slideUp(target, duration) {
+        if (duration === undefined) duration = ANIMATION_DURATION;
+        var parentElement = target.parentElement;
+        parentElement.classList.remove("open");
+        target.style.transitionProperty = "height, margin, padding";
+        target.style.transitionDuration = duration + "ms";
+        target.style.boxSizing = "border-box";
+        target.style.height = target.offsetHeight + "px";
+        target.offsetHeight;
+        target.style.overflow = "hidden";
+        target.style.height = 0;
+        target.style.paddingTop = 0;
+        target.style.paddingBottom = 0;
+        target.style.marginTop = 0;
+        target.style.marginBottom = 0;
+        window.setTimeout(function () {
+            target.style.display = "none";
+            target.style.removeProperty("height");
+            target.style.removeProperty("padding-top");
+            target.style.removeProperty("padding-bottom");
+            target.style.removeProperty("margin-top");
+            target.style.removeProperty("margin-bottom");
+            target.style.removeProperty("overflow");
+            target.style.removeProperty("transition-duration");
+            target.style.removeProperty("transition-property");
+        }, duration);
+    }
+
+    function slideDown(target, duration) {
+        if (duration === undefined) duration = ANIMATION_DURATION;
+        var parentElement = target.parentElement;
+        parentElement.classList.add("open");
+        target.style.removeProperty("display");
+        var display = window.getComputedStyle(target).display;
+        if (display === "none") display = "block";
+        target.style.display = display;
+        var height = target.offsetHeight;
+        target.style.overflow = "hidden";
+        target.style.height = 0;
+        target.style.paddingTop = 0;
+        target.style.paddingBottom = 0;
+        target.style.marginTop = 0;
+        target.style.marginBottom = 0;
+        target.offsetHeight;
+        target.style.boxSizing = "border-box";
+        target.style.transitionProperty = "height, margin, padding";
+        target.style.transitionDuration = duration + "ms";
+        target.style.height = height + "px";
+        target.style.removeProperty("padding-top");
+        target.style.removeProperty("padding-bottom");
+        target.style.removeProperty("margin-top");
+        target.style.removeProperty("margin-bottom");
+        window.setTimeout(function () {
+            target.style.removeProperty("height");
+            target.style.removeProperty("overflow");
+            target.style.removeProperty("transition-duration");
+            target.style.removeProperty("transition-property");
+        }, duration);
+    }
+
+    function slideToggle(target, duration) {
+        if (window.getComputedStyle(target).display === "none")
+            return slideDown(target, duration);
+        return slideUp(target, duration);
+    }
+
+    var PoppersInstance = new Poppers();
+
+    var updatePoppersTimeout = function () {
+        setTimeout(function () {
+            PoppersInstance.updatePoppers();
+        }, ANIMATION_DURATION);
+    };
+
+    var btnCollapse = document.getElementById("btn-collapse");
+    if (btnCollapse) {
+        btnCollapse.addEventListener("click", function () {
+            SIDEBAR_EL.classList.toggle("collapsed");
+            PoppersInstance.closePoppers();
+            if (SIDEBAR_EL.classList.contains("collapsed"))
+                FIRST_SUB_MENUS_BTN.forEach(function (element) {
+                    element.parentElement.classList.remove("open");
+                });
+
+            updatePoppersTimeout();
+        });
+    }
+
+    var btnToggle = document.getElementById("btn-toggle");
+    if (btnToggle) {
+        btnToggle.addEventListener("click", function () {
+            SIDEBAR_EL.classList.toggle("toggled");
+
+            updatePoppersTimeout();
+        });
+    }
+
+    var overlay = document.getElementById("overlay");
+    if (overlay) {
+        overlay.addEventListener("click", function () {
+            SIDEBAR_EL.classList.toggle("toggled");
+        });
+    }
+
+    var defaultOpenMenus = document.querySelectorAll(".menu-item.sub-menu.open");
+
+    defaultOpenMenus.forEach(function (element) {
+        element.lastElementChild.style.display = "block";
+    });
+
+    FIRST_SUB_MENUS_BTN.forEach(function (element) {
+        element.addEventListener("click", function () {
+            if (SIDEBAR_EL.classList.contains("collapsed"))
+                PoppersInstance.togglePopper(element.nextElementSibling);
+            else {
+                var parentMenu = element.closest(".menu.open-current-submenu");
+                if (parentMenu)
+                    parentMenu
+                        .querySelectorAll(":scope > ul > .menu-item.sub-menu > a")
+                        .forEach(function (el) {
+                            if (window.getComputedStyle(el.nextElementSibling).display !== "none")
+                                slideUp(el.nextElementSibling);
+                        });
+                slideToggle(element.nextElementSibling);
+            }
+        });
+    });
+
+    INNER_SUB_MENUS_BTN.forEach(function (element) {
+        element.addEventListener("click", function () {
+            slideToggle(element.nextElementSibling);
+        });
+    });
+
+    </script>
+<!-- End Sidebar Scripts -->

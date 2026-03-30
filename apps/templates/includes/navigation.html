@@ -1,0 +1,98 @@
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-absolute navbar-transparent">
+            <div class="container-fluid">
+                <div class="navbar-wrapper">
+                    <div class="navbar-toggle d-inline">
+                        <button type="button" class="navbar-toggler">
+                            <span class="navbar-toggler-bar bar1"></span>
+                            <span class="navbar-toggler-bar bar2"></span>
+                            <span class="navbar-toggler-bar bar3"></span>
+                        </button>
+                    </div>
+                    <a class="navbar-brand" href="javascript:void(0)" style='font-family: "Nunito";font-weight: bold;color: rgba(162, 167, 187, 0.4);margin: 0px;'>Dashboard</a>
+                </div>
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navigation"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-bar navbar-kebab"></span>
+                    <span class="navbar-toggler-bar navbar-kebab"></span>
+                    <span class="navbar-toggler-bar navbar-kebab"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navigation">
+                    <ul class="navbar-nav ml-auto">
+                        <li style="display: inline-flex; align-items: center;  margin: 10px 5px; padding: 0px !important;height: 30px;">
+                            <a href="/index.html">
+                            <img class="avatar" src="/static/assets/img/home.svg" alt="Home" style="width: 20px; height: 20px"/>
+                            </a>
+                        </li>
+                        <li style="display: inline-flex; align-items: center;  margin: 10px 15px; padding: 0px !important;height: 30px;">
+                            <a href="{% url 'report_error:report_list' %}">
+                            <i class="tim-icons icon-bell-55" style="font-size: 17px;"></i>
+                            </a>
+                        </li>
+                        <li class="nav-item" style="display: inline-flex; align-items: center; margin: 10px 15px; padding: 0px !important; height: 30px;">
+                            <button class="btn btn-simple btn-github btn-round" style="display: inline-flex; align-items: center; overflow: visible !important; margin: 0; padding: 0px 35px !important;color:white;border-color: white;height: 30px;"  onclick="displayPopUp()">
+                               <i class="tim-icons icon-notes" style="vertical-align: middle;margin-bottom: 4px;margin-right: 8px;margin-left: -8px;"></i> Report
+                            </button>
+                        </li>
+                        <li class="dropdown nav-item">
+                            <a href="#" class="dropdown-toggle nav-link" data-toggle="dropdown">
+                                <div class="photo" style='justify-content: center;align-content: center;justify-items: center;display: grid;background: linear-gradient(108deg, rgb(0, 120, 101) 0%, rgb(131, 168, 165) 300%);font-family: "Nunito";font-weight: 800;'>
+                                  {{ user.username|slice:":1"|capfirst }}
+                                </div>
+                                <b class="caret d-none d-lg-block d-xl-block"></b>
+                                <p class="d-lg-none">
+                                    Log out
+                                </p>
+                            </a>
+                            <ul class="dropdown-menu dropdown-navbar">
+                                <li class="nav-link">
+                                    <a href="{% url 'login' %}" 
+                                       class="nav-item dropdown-item">Logout</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="separator d-lg-none"></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <div id="infoModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div id="modal-body">
+                    <!-- The AJAX response will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+{% block javascripts %}
+    <script>
+        $(document).on('click', '.close', function() {
+            $('#infoModal').hide();
+        });
+
+        // Cerrar el modal cuando se hace clic fuera del contenido del modal
+        $(window).on('click', function(event) {
+            if (event.target === document.getElementById('infoModal')) {
+                $('#infoModal').hide();
+            }
+        });
+        function displayPopUp() {
+            $.ajax({
+                url: '{% url "report_error:report_problem" %}',
+                method: 'GET',
+                success: function(data) {
+                    $('#modal-body').html(data);
+                    $('#infoModal').show();
+                },
+                error: function(error) {
+                    alert("There was an error fetching the related records:", error);
+                }
+            });
+        }
+
+
+    </script>
+{% endblock javascripts %}
+        <!-- End Navbar -->
+        

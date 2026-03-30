@@ -1,0 +1,325 @@
+{% extends "layouts/base.html" %}
+{% block title %} News Table {% endblock %}
+{% load reports_filters %}
+
+<!-- Specific Page CSS goes HERE  -->
+{% block stylesheets %}
+{% endblock stylesheets %}
+
+{% block content %}
+    <div class="content">
+        <div class="creation-section" style="display: flex;flex-direction: row;gap: 275px;width: 100%;height: auto;padding: 0px 65px;margin-top: 50px;justify-content: center;margin-bottom: 55px">
+            <div class="creation-box categories">
+                <h4>CREATE CATEGORIES</h4>
+                <form action="/action_page.php" class="categories-form">
+                  <label for="fcategory">Category to create: </label><br>
+                  <input type="text" id="fcategory" name="fcategory" placeholder="Write category" style="color: rgba(255,255,255,0.7)"><br>
+
+                  <label for="lrelation">Relational Tag/s:</label><br>
+                  <input id="tagsInput" type="text" id="ftag" name="ftag" placeholder="Write tag/s"><br>
+
+                  <input id="crateCategoryButton" type="submit" value="Create" class="btn" style="width: 105px;padding: 5px 0px;background: linear-gradient(333deg, rgba(69, 68, 87, 0.41) 46%, rgb(65, 65, 79) 100%);font-size: 12px;font-weight: initial;text-transform: uppercase;border-radius: 4em;">
+                </form>
+
+            </div>
+            <div class="creation-box tags">
+                <h4>CREATE TAGS</h4>
+                <form action="/action_page.php" class="tags-form">
+                  <label for="ftag">Tag to create:</label><br>
+                  <input type="text" id="ftag" name="ftag" placeholder="Write tag"><br>
+
+                  <label for="lrelation">Relational Categories/y:</label><br>
+                  <button id="toggleButtonCategory" style="width: 100%; height: 30px;outline: none;background: rgba(255,255,255, 0.1);border: 0px solid aliceblue;border-radius: 1em;text-align: inherit;padding: 0px 13px;color: rgba(255,255,255,0.7);font-size: 12px;margin-bottom: 33px;">Select Categories/y</button>
+                  <div class="categoryContainer card card-tasks" style="width: 562px; max-height: 103px !important; display: none; position: absolute; z-index: 4; margin-top: -40px; padding: 12px 18px; border-radius: 0px 0px 1em 1em; background: rgb(52 52 64);">
+                  <div class="card-body" style="height: 86px; padding: 0px">
+                      <div class="table-full-width table-responsive" style="padding: 0px">
+                          {% for category in categories %}
+                          <label class="label-selection">{{ category.name }}<input type="checkbox" value="{{ category.name }}" id="{{ category.id }}" class="custom-checkbox" style="padding: 9px"></label>
+                          {% endfor %}
+                      </div>
+                  </div>
+                  </div>
+                  <input id="crateTagButton" type="submit" value="Create" class="btn" style="width: 105px;padding: 5px 0px;background: linear-gradient(333deg, rgba(69, 68, 87, 0.41) 46%, rgb(65, 65, 79) 100%);font-size: 12px;font-weight: initial;text-transform: uppercase;border-radius: 4em;">
+                </form>
+            </div>
+        </div>
+        <div class="widgets-container" style="justify-content: space-between;padding: 0px 25px;">
+                    <div class="main-widget red" title="{{ categories_count }}" style="width: 500px">
+                        <div>
+                            <h1>Categories:</h1>
+                        </div>                        
+                        <div class="count">
+                           {{ categories_count|format_k  }}
+                        </div>
+                    </div>
+                    <div class="main-widget yellow" title="{{ tags_count }}" style="width: 500px">
+                        <div>
+                            <h1>Tags Count:</h1>
+                        </div>                        
+                       <div class="count">
+                           {{ tags_count|format_k  }}
+                        </div>
+                    </div>
+                    <div class="main-widget pink" style="width: 500px">
+                        <div class="count" style="width: 250px;height: 100%;max-width: 250px;justify-content: center;display: flex;flex-direction: column;padding: 25px 0px;">
+                           <h4 style="font-size: 11px;text-align: center; margin-bottom: 0px">Invalid Categories</h4>
+                            <h3 style="margin-bottom: 0px">{{ categories_countx|format_k }}</h3>
+                        </div>
+                        <div class="count" style="width: 250px;height: 100%;max-width: 250px;justify-content: center;display: flex;flex-direction: column;padding: 25px 0px;">
+                           <h4 style="font-size: 11px;text-align: center; margin-bottom: 0px">Invalid Tags</h4>
+                            <h3 style="margin-bottom: 0px">{{ tags_countx|format_k }}</h3>
+                        </div>
+                    </div>
+                </div>
+        <div class="card card-nav-tabs card-plain">
+            <div class="card-header card-header-danger header-primary">
+                <div class="nav-tabs-navigation">
+                    <div class="nav-tabs-wrapper">
+                        <ul class="nav nav-tabs" data-tabs="tabs">
+                            <li class="tab-primary-dash active"><a class="nav-link active" href="#AllCategories" data-toggle="tab">Show Categories</a></li>
+                            <li class="tab-primary-dash"><a class="nav-link" href="#NodeGraph" data-toggle="tab">Node Graph</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body ">
+                <div class="tab-content text-center">
+                    <div class="tab-pane active" id="AllCategories" style="text-align: left;">
+    {#                                Table view 🛑  #}
+                        {# Seacher bar  #}
+                        <div style="margin-right: 25px;width: 55%;margin-top: 15px;">
+                            <p style="margin-bottom: 10px;font-size: 12px;">Search Categories:</p>
+                            <div class="form" id="searchForm" style="grid-template-columns: 80% 15%; !important;">
+                              <input list="browsers" name="browser" id="search-report" placeholder="Write category ..." class="form-control form-input" style="border-left: 0px aliceblue;">
+                              <input type="submit" value="submit" id="submitBar" class="btn btn-simple btn-github" onclick="searchReport()">
+                            </div>
+                        </div>
+                        {# Table #}
+                        <div class="card card-tasks" style="height: 750px; margin-top: 40px;">
+                            <div class="card-body" style="height: 750px">
+                                <div class="table-full-width table-responsive" id="tableMainContainer">
+                                    <table class="table tablesorter" id="tableTable">
+                                        <colgroup>
+                                           <col span="1" id="id">
+                                           <col span="1" id="name">
+                                           <col span="1" id="tags">
+                                        </colgroup>
+                                        <thead>
+                                            <tr>
+                                                <th id="id">ID</th>
+                                                <th id="title">Name</th>
+                                                <th id="tags">Tags</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="publishNewBody">
+                                            {% for category in categories %}
+                                                <tr>
+                                                    <td>{{ category.id }}</td>
+                                                    <td id="{{ category.id }}" title="{{ category.name }}" onclick="editCategory(this)" style="cursor: pointer;">{{ category.name }}</td>
+                                                    <td>
+                                                        <ol style="display: flex; flex-wrap: wrap; padding: 0; list-style-type: none; margin-top: 15px;">
+                                                           {% for tag in category.tags %}
+                                                                <li class="badge badge-pill badge-info" style="cursor: pointer;display: inline; margin-right: 4px; margin-bottom: 5px" id="{{ tag }}" onclick="editTag(this)">{{ tag }}{% if not forloop.last %}{% endif %}</li>
+                                                            {% empty %}
+                                                                <li style="display: inline">No Tags</li>
+                                                            {% endfor %}
+                                                        </ol>
+                                                    </td>
+                                                </tr>
+                                            {% empty %}
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="NodeGraph" style="text-align: left;">
+    {#                                Node Graph 💚 #}
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="popupModal" class="popup-modal" style="display: none; position: fixed; z-index: 1000; left: 44%; top: 34%; width: 371px; height: 200px; overflow: auto; background-color: rgb(15, 18, 38); padding: 10px; text-align: center; align-content: center;">
+            <div class="popup-content" style="height: 100%;">
+                <span id="closePopup" class="close-btn" style="cursor: pointer; margin-left: 332px;">×</span>
+                <h2>Edit <span id="FormContext"></span></h2>
+                <p style="font-size: 17px;font-weight: revert;"><span id="categoryId" style="width: 70%;display: inline-block;background: #060606;border-radius: 1.5em;"></span></p>
+                <button class="btn" style="margin-top: 15px;height: 33px;line-height: 3px;border-radius: 3em;">Save</button>
+                <!-- Add your form or content here -->
+            </div>
+        </div>
+    </div>
+{% endblock content %}
+
+{% block javascripts %}
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+{#    Header Logic #}
+    <script>
+    $(document).ready(function() {
+        var nav = $('.nav-tabs-wrapper');
+        var line = $('<div />').addClass('line').appendTo(nav);
+
+        var active = nav.find('.active');
+        var pos = 0;
+        var wid = 0;
+
+        if (active.length) {
+            pos = active.position().left;
+            wid = active.width();
+            line.css({
+                left: pos,
+                width: wid
+            });
+        }
+
+        nav.find('ul li a').click(function(e) {
+            e.preventDefault();
+            if (!$(this).parent().hasClass('active') && !nav.hasClass('animate')) {
+
+                nav.addClass('animate');
+
+                var _this = $(this);
+
+                nav.find('ul li').removeClass('active');
+
+                var position = _this.parent().position();
+                var width = _this.parent().width();
+
+                if (position.left >= pos) {
+                    line.animate({
+                        width: ((position.left - pos) + width)
+                    }, 300, function() {
+                        line.animate({
+                            width: width,
+                            left: position.left
+                        }, 150, function() {
+                            nav.removeClass('animate');
+                        });
+                        _this.parent().addClass('active');
+                    });
+                } else {
+                    line.animate({
+                        left: position.left,
+                        width: ((pos - position.left) + wid)
+                    }, 300, function() {
+                        line.animate({
+                            width: width
+                        }, 150, function() {
+                            nav.removeClass('animate');
+                        });
+                        _this.parent().addClass('active');
+                    });
+                }
+
+                pos = position.left;
+                wid = width;
+            }
+        });
+    });
+    </script>
+{#    Searcher bar logic #}
+    <script>
+        function searchReport() {
+            try {
+                const valueId = document.getElementById('search-report').value;
+                const table = document.getElementById('pendingNewBody');
+                fetch("{% url 'news_controler:load_report' 'REPORT_ID' %}".replace('REPORT_ID', valueId))
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            table.innerHTML = '';
+
+                            const report = data.report;
+
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td class="id" title="${report.id}">
+                                    <button class="btn btn-secondary detail-button" onclick="myFunction(this.parentNode)" style="padding: 5px 5px;">
+                                        <i class="tim-icons icon-key-25" style="font-size: 0.8em;"></i>
+                                    </button>
+                                </td>
+                                <td>${report.title}</td>
+                                <td>${report.tags}</td>
+                                <td>${report.categories}</td>
+                                <td>${report.date_created}</td>
+                                <td style="padding: 12px 0px !important;" title="${report.id}">
+                                    <button class="btn btn-secondary btn-link" onclick="displayResponse(this.parentNode)" style="padding: 0px 0px;">
+                                        <i class="tim-icons icon-simple-add" style="font-size: 0.8em;"></i>
+                                    </button>
+                                </td>
+                            `;
+                            table.appendChild(row);
+                        } else {
+                            alert('No Report with that ID');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Error en la solicitud');
+                    });
+
+            } catch (error) {
+                alert(`ERROR TRY AGAIN :: ${errorF.message}`);
+            }
+        }
+    </script>
+    <script>
+        function editTag(element){
+        {#  Show pop up  #}
+            const tag_id = element.id
+            const popup = document.getElementById('popupModal');
+            const categoryIdElement = document.getElementById('categoryId');
+            const FormContext = document.getElementById('FormContext')
+        
+            categoryIdElement.textContent = tag_id;
+            popup.style.display = 'block';
+            
+            FormContext.textContent = 'Tag'
+        
+            const closeBtn = document.getElementById('closePopup');
+            closeBtn.onclick = function() {
+                popup.style.display = 'none';
+            };
+            window.onclick = function(event) {
+                if (event.target === popup) {
+                    popup.style.display = 'none';
+                }
+            };
+        }
+        
+        function editCategory(element){
+            const category_id = element.title;
+            const popup = document.getElementById('popupModal');
+            const categoryIdElement = document.getElementById('categoryId');
+            const FormContext = document.getElementById('FormContext')
+
+            categoryIdElement.textContent = category_id;
+            FormContext.textContent = 'Category'
+        
+            popup.style.display = 'block';
+        
+            const closeBtn = document.getElementById('closePopup');
+            closeBtn.onclick = function() {
+                popup.style.display = 'none';
+            };
+            window.onclick = function(event) {
+                if (event.target === popup) {
+                    popup.style.display = 'none';
+                }
+            };
+        }
+    </script>
+{#    Create Category #}
+    <script>
+    document.getElementById("toggleButtonCategory").addEventListener("click", function (event) {
+        event.preventDefault();
+    
+        const categoryContainer = document.querySelector(".categoryContainer");
+        categoryContainer.style.display = categoryContainer.style.display === "none" ? "block" : "none";
+    });
+
+    </script>
+{% endblock javascripts %}

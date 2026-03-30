@@ -1,0 +1,453 @@
+{% load reports_filters %}
+
+<div id="myModal" class="modal" style="display: block; ">
+    <div class="modal-content" title="{{ report.id }}">
+        <span class="close">&times;</span>
+        <div style="display: flex; flex-direction: row; gap: 25px;width: 100%; margin-top: 20px">
+            <div>
+                <div class="report-cards">
+                    {{ report.content|safe }}
+                </div>
+            </div>
+            <div class="report-detail">
+                <div class="report-id" style="margin-left: 100px">
+                    <p style="font-size: 12px;font-weight: 400;color: rgba(255,255,255,0.4);margin: 0px">ID:<br></p>
+                    <p style="font-size: 18px">{{ report.id }}</p>
+                </div>
+                <div class="report-date" style="margin-left: 100px; margin-bottom: 50px">
+                    <p style="font-size: 12px;font-weight: 400;color: rgba(255,255,255,0.4);margin-top: 20px; margin-bottom: 0px">Date:<br></p>
+                    <p style="font-size: 18px;margin-bottom: 10px; margin-top: 4px;">{{ report.date_created }}</p>
+                </div>
+                <div class="oldReport-card">
+                    <div class="report-header">
+                        <p>OLD NEW</p>
+                        <p>{{ parent_report.0.updated_at }}</p>
+                        <p style="font-size: 9px; font-weight: bolder; color: rgba(255, 255, 255, 0.4)">ID: {{ parent_report.0.url_hash }}</p>
+                    </div>
+                    <div style="text-align: right;margin-right: 36px;margin-bottom: -46px;margin-top: 30px;">
+                        <button class="btn btn-secondary btn-link" style="font-weight: initial;padding: 0px; position: relative; color: #a0aed3;font-size: 0.8em;line-height: 20px;display: contents;" onclick="window.location.href='{{ parent_report.0.url }}'">
+                            <i class="tim-icons icon-attach-87"></i> LINK
+                        </button>
+                    </div>
+                    <div class="card-body" style="padding: 30px">
+                        <p style="font-size: 14px;font-weight: 600;color: rgba(255,255,255,0.6);margin: 0px;letter-spacing: 0.4px;">Title:<br></p>
+                        <p style="font-size: 12px; margin-bottom: 15px">{{ parent_report.0.post.title }}</p>
+                        <p style="font-size: 14px;font-weight: 600;color: rgba(255,255,255,0.6);margin: 0px;letter-spacing: 0.4px;">Content:<br></p>
+                        <p style="font-size: 12px; margin-bottom: 15px">{{ parent_report.0.post.content }}</p>
+                        <p style="font-size: 14px;font-weight: 600;color: rgba(255,255,255,0.6);margin: 0px;letter-spacing: 0.4px;">Tags:<br></p>
+                        <p style="font-size: 12px; margin-bottom: 15px">{{ parent_report.0.post.tags|join:", " }}</p>
+                    </div>
+                </div>
+                {% if report.img %}
+                    <div>
+                        <p style="font-size: 12px;font-weight: 400;color: rgba(255,255,255,0.5);margin-top: 20px; margin-bottom: -20px">Image: </p>
+                        <button class="btn btn-secondary btn-link" style="padding: 0px; position: relative; color: #a0aed3;margin-left: 725px;" title="Delete Image" value="{{ report.id }}" onclick="deleteImg(this)">
+                            <i class="tim-icons icon-simple-remove" style="font-size: 0.8em;"></i>
+                        </button>
+                        <img src="{{ report.img|format_img }}" alt="">
+                    </div>
+                {% else %}
+                    <div class="image-settings">
+                    <p style="font-size: 12px;font-weight: 400;color: rgba(255,255,255,0.4);margin-bottom: 25px">Add Image:<br></p>
+                    <div class="form" id="searchForm" style="grid-template-columns: 85% 15% !important;">
+                      <input list="prompts" name="prompt" id="generate-prompt" placeholder="Write Prompt ..." class="form-control form-input" style="border-left:0px solid red !important;">
+                      <input type="submit" value="submit" id="{{ report.id }}" class="btn btn-simple btn-github" onclick="generateImgPrompt(this)">
+                    </div>
+                    <div class= "generate-report-img" style="display: flex; flex-direction: row;gap: 5px; margin-top: 15px" >
+                        <button class="btn btn-secondary detail-button" style="padding: 5px 10px;width: -moz-available;" value="{{ report.id }}" onclick="generateImg(this)">
+                            <i class="tim-icons icon-atom" style="font-size: 0.8em;"></i> CREATE IMAGE
+                        </button>
+                        <button class="btn btn-secondary detail-button" title="Upload Image Directly" style="padding: 5px 10px;width: 75px;" onclick="uploadImage()">
+                            <i class="tim-icons icon-cloud-upload-94" style="font-size: 0.8em;"></i>
+                        </button>
+                        <input type="file" id="fileInput" accept="image/jpeg, image/png, image/jpg" style="display: none;" title="{{ report.id }}">
+                    </div>
+                </div>
+                {% endif %}
+                <div class="report-tags">
+                    <p style="font-size: 12px;font-weight: 400;color: rgba(255,255,255,0.5);margin-top: 20px; margin-bottom: 7px">Tags:<br></p>
+                    <ol style="display: flex; flex-wrap: wrap; padding: 0; list-style-type: none;">
+                        {% for tag in report.tags|tags_formatter %}
+                            <li class="badge badge-pill badge-info" style="display: inline; margin-right: 4px; margin-bottom: 5px">{{ tag }}{% if not forloop.last %}{% endif %}</li>
+                        {% empty %}
+                            <li style="display: inline">No Tags</li>
+                        {% endfor %}
+                    </ol>
+                </div>
+                <div class="report-categories">
+                    <p style="font-size: 12px;font-weight: 400;color: rgba(255,255,255,0.5);margin-top: 20px; margin-bottom: 7px">Categories:<br></p>
+                    <ol style="display: flex; flex-wrap: wrap; padding: 0; list-style-type: none;">
+                        {% for tag in report.categories|tags_formatter %}
+                            <li class="badge badge-pill badge-info" style="display: inline; margin-right: 4px; margin-bottom: 5px">{{ tag }}{% if not forloop.last %}{% endif %}</li>
+                        {% empty %}
+                            <li style="display: inline; height: 18px"></li>
+                        {% endfor %}
+                    </ol>
+                </div>
+                <button class="btn btn-secondary detail-button" style="padding: 5px 10px;" value="{{ report.id }}" onclick="publish(this)">Publish
+                    <i class="tim-icons icon-triangle-right-17" style="font-size: 0.8em;"></i>
+                </button>
+                <button class="btn btn-secondary detail-button" style="padding: 7px 18px;font-weight: initial;text-transform: uppercase;letter-spacing: 1px;font-size: 11.5px;background: linear-gradient(to bottom left, #572525, #6a0b0b, #2f1616fc);" value="{{ report.id }}" onclick="deleteReport(this)" >
+                    Delete Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+        function changeState(id) {
+            const url = `{% url 'scraping:change_state' 0 %}`.replace('0', id);   
+            $.ajax({
+            url: url,
+            method: 'GET',
+            success: function(response) {
+                if (!response.success) {
+                    alert('Error changing state: ' + response.error);
+                }
+            },
+            error: function(xhr, status, error) {
+                alert('Error fetching records:', status, error);
+            }            
+        });
+        }
+        function publish(node) {
+            const id = node.value;  
+            const formData = new FormData();
+            formData.append('postId', id);
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+        
+            fetch("{% url 'news_controler:publish_report' %}", {
+                method: 'POST',
+                body: formData,
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.status === 'success') {
+                  Swal.fire({
+                      position: "top-center",
+                      title: "Publication successful!",
+                      showConfirmButton: false,
+                      timer: 1200,
+                      width: 800,
+                      height: 200,
+                    });
+                    window.location.reload(true);
+                    changeState(id)
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+</script>
+<script>
+    function submitReports(id) {
+        const formData = new FormData();
+        formData.append('postId', id);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        fetch("{% url 'news_controler:make_img' %}", {
+            method: 'POST',
+            body: formData,
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                clearSpace(id);
+                trackProgressWebSocket(id);
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+
+    function clearSpace(postId) {
+        const formContainer = document.querySelector(`div[class=image-settings]`);
+        if (formContainer) {
+            formContainer.innerHTML = '';
+
+            const progressDiv = document.createElement('div');
+            progressDiv.classList.add('post-progress');
+            progressDiv.id = `post-progress-${postId}`;
+            progressDiv.innerHTML = `
+                <div style="display: flex; gap: 5px;line-height: 25px;margin-bottom: 15px;">
+                    <h4 style="margin: 0px;font-size: 16px;">Processing ${postId}: </h4><p id="status-message-${postId}" style="margin: 0px">Esperando...</p>
+                </div>
+                <div class="progress" style="background-color: rgba(128, 128, 128, 0.2); box-shadow: 0px 0px 0px 0px rgba(0, 0, 0, 0);margin-right: 55px;" >
+                    <div id="progress-bar-${postId}" class="progress-bar" role="progressbar" style="width: 0%; background: linear-gradient(103deg, rgba(32,115,213,1) 0%, rgba(26,148,255,1) 60%, rgba(104,176,187,1) 150%, rgba(15,250,139,1) 200%);" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                    </div>
+                </div>
+                <p id="progress-signal-${postId}" style='font-size: 11px;margin-top: 6px;margin-left: 4px;font-family: "Nunito";'></p>`
+            ;
+            formContainer.appendChild(progressDiv);
+        } else {
+            console.error(`No se encontró el contenedor para el postId: ${postId}`);
+        }
+    }
+    function loadImage(postId) {
+        const div = document.getElementById(`post-progress-${postId}`)
+        div.innerHTML = ''
+        div.innerHTML= `<p style="font-size: 12px;font-weight: 400;color: rgba(255,255,255,0.5);margin-top: 20px; margin-bottom: -20px">Image: </p>
+                        <button class="btn btn-secondary btn-link" style="padding: 0px; position: relative; color: #a0aed3;margin-left: 725px;" title="Delete Image" value="${postId}" onclick="deleteImg(this)">
+                            <i class="tim-icons icon-simple-remove" style="font-size: 0.8em;"></i>
+                        </button>
+                        `
+        
+        const formData = new FormData();
+        formData.append('postId', postId);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        fetch("{% url 'news_controler:load_img' %}", {
+            method: 'POST',
+            body: formData,
+        })
+
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const imgElement = document.createElement('img');
+                imgElement.src = data.image;
+                div.appendChild(imgElement)
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => console.error('Error:', error));
+
+    }
+    function trackProgressWebSocket(postId) {
+        const socket = new WebSocket(`ws://${window.location.host}/ws/news_controler/reports/${postId}/`);
+        socket.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            const progress = data.advanced;
+            const message = data.message;
+            const progressBar = document.getElementById(`progress-bar-${postId}`);
+            
+            if (progressBar) {
+                progressBar.style.width = progress + '%';
+            }
+
+            const statusMessage = document.getElementById(`status-message-${postId}`);
+            if (statusMessage) {
+                statusMessage.innerText = message;
+            }
+
+            const progression = document.getElementById(`progress-signal-${postId}`);
+            if (progression){
+                progression.innerText = progress + '%';
+            }
+
+            if (progress === 100){
+                loadImage(postId)
+            }
+        };
+
+        socket.onclose = function(e) {
+            console.error('WebSocket closed unexpectedly, reconnecting...');
+        };
+
+        socket.onerror = function(error) {
+            console.error('WebSocket error: ', error);
+            socket.close();
+        };
+    }
+
+    function generateImg(node) {
+        const id = node.value;
+        try {
+            submitReports(id);
+        } catch (error) {
+            alert(`ERROR TRY AGAIN :: ${error.message}`);
+
+            const mainProgressContainer = document.querySelector(`div.post-progress #post-progress-${id}`);
+            if (mainProgressContainer) {
+                mainProgressContainer.innerHTML = '';
+                mainProgressContainer.innerText = `ERROR in the Reports submitting ${error}`;
+            }
+        } finally {
+        }
+    }
+</script>
+<script>
+    function searchPrompt(id, prompt) {
+        const formData = new FormData();
+        formData.append('postId', id);
+        formData.append('prompt', prompt)
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    
+        fetch("{% url 'news_controler:make_img_prompt' %}", {
+            method: 'POST',
+            body: formData,
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                clearSpace(id);
+                trackProgressWebSocket(id);
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+    function generateImgPrompt(node) {
+        const id = node.id;
+        try {
+            const promptValue = document.getElementById('generate-prompt').value;
+            searchPrompt(id, promptValue);
+        }
+        catch (error) {
+            alert(`ERROR TRY AGAIN :: ${error.message}`);
+
+            const mainProgressContainer = document.querySelector(`div.post-progress #post-progress-${id}`);
+            if (mainProgressContainer) {
+                mainProgressContainer.innerHTML = '';
+                mainProgressContainer.innerText = `ERROR in the Reports submitting ${error}`;
+            }
+        }
+        finally {
+        }
+        
+    }
+    
+</script>
+{#Upload Img#}
+<script>
+    function uploadImage(){
+        document.getElementById('fileInput').click();
+    }
+    
+    document.getElementById('fileInput').addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = function() {
+                const base64String = reader.result.split(',')[1]; 
+                uploadImageToServer(base64String);
+                
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    function uploadImageToServer(base64Image) {
+        const formData = new FormData();
+        const id = document.getElementById('fileInput').getAttribute('title')
+        formData.append('postId', id);
+        formData.append('image', base64Image);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+        
+        fetch("{% url 'news_controler:upload_image' %}", {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const formContainer = document.querySelector(`div[class=image-settings]`);
+                formContainer.innerHTML = ''
+                const progressDiv = document.createElement('div');
+                progressDiv.id = `post-progress-${id}`;
+                formContainer.appendChild(progressDiv)
+                
+                loadImage(id)
+            } else {
+                alert('Error en el servidor: ' + data.message);
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+</script>
+{#delete report#}
+<script>
+    function deleteNew(id){
+        const url = `{% url 'news_controler:delete_data' 0 %}`.replace('0', id);   
+        $.ajax({
+        url: url,
+        method: 'GET',
+        success: function(response) {
+            if (!response.success) {
+                alert('Error changing state: ' + response.error);
+            }
+        },
+        error: function(xhr, status, error) {
+            alert('Error fetching records:', status, error);
+        }            
+    });
+    }
+    function editState(id){
+        const url = `{% url 'scraping:change_state_delete' 0 %}`.replace('0', id);   
+        $.ajax({
+        url: url,
+        method: 'GET',
+        success: function(response) {
+            if (!response.success) {
+                alert('Error changing state: ' + response.error);
+            }
+        },
+        error: function(xhr, status, error) {
+            alert('Error fetching records:', status, error);
+        }            
+    });
+    }
+    function deleteReport(node) {
+        const nodeId = node.value;
+    
+        deleteNew(nodeId).done(function() {
+            editState(nodeId).done(function() {
+                    window.history.back();
+            }).fail(function() {
+                alert('Failed to edit state.');
+            });
+        }).fail(function() {
+            alert('Failed to delete record.');
+        });
+    }
+
+</script>
+{#delete img#}
+<script>
+    function deleteImg(node){
+        const nodeId = node.value
+        const url = `{% url 'news_controler:delete_media' 0 %}`.replace('0', nodeId);   
+        $.ajax({
+        url: url,
+        method: 'GET',
+        success: function(response) {
+            if (response.success) {
+                const div =document.querySelector("div.image-settings")
+                div.empty()
+                div.innerHTML(`
+                    <p style="font-size: 12px;font-weight: 400;color: rgba(255,255,255,0.4);margin-bottom: 25px">Add Image:<br></p>
+                    <div class="form" id="searchForm" style="grid-template-columns: 85% 15% !important;">
+                      <input list="prompts" name="prompt" id="generate-prompt" placeholder="Write Prompt ..." class="form-control form-input" style="border-left:0px solid red !important;">
+                      <input type="submit" value="submit" id="{{ report.id }}" class="btn btn-simple btn-github" onclick="generateImgPrompt(this)">
+                    </div>
+                    <div class= "generate-report-img" style="display: flex; flex-direction: row;gap: 5px; margin-top: 15px" >
+                        <button class="btn btn-secondary detail-button" style="padding: 5px 10px;width: -moz-available;" value="{{ report.id }}" onclick="generateImg(this)">
+                            <i class="tim-icons icon-atom" style="font-size: 0.8em;"></i> CREATE IMAGE
+                        </button>
+                        <button class="btn btn-secondary detail-button" title="Upload Image Directly" style="padding: 5px 10px;width: 75px;" onclick="uploadImage()">
+                            <i class="tim-icons icon-cloud-upload-94" style="font-size: 0.8em;"></i>
+                        </button>
+                        <input type="file" id="fileInput" accept="image/jpeg, image/png, image/jpg" style="display: none;" title="{{ report.id }}">
+                    </div>
+                `)
+                alert('succefully deleted img')
+            }else{
+                alert(`Error Deleting Img: ${response.error} `)
+            }
+        },
+        error: function(xhr, status, error) {
+            alert('Error fetching records:', status, error);
+        }            
+    });
+    }
+</script> 

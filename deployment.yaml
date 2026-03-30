@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backoffice-market-sentiment
+  namespace: market-sentiment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backoffice-market-sentiment
+  template:
+    metadata:
+      labels:
+        app: backoffice-market-sentiment
+    spec:
+      containers:
+        - name: django
+          image: backoffice-market-sentiment:v1.3
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: django-config-backoffice

@@ -1,0 +1,560 @@
+ {% extends "layouts/base.html" %}
+{% block title %} News Table {% endblock %}
+{% load reports_filters %}
+
+<!-- Specific Page CSS goes HERE  -->
+{% block stylesheets %}
+{% endblock stylesheets %}
+
+{% block content %}
+    <div class="content">
+        <div style="display: grid;grid-template-columns: 100% ;position: relative;width: 100%;">
+            <div>
+                <div>
+                    <h1 style="font-size: 24px; margin: 20px 65px;">Generated News</h1>
+                    <p style="margin: 10px 65px; ">In the Generated News View, you can view all available records and detailed information for a specific record in the database. Note that while you can see the details, editing any fields is not possible from this view.</p>
+                </div>
+                <div class="widgets-container">
+                    <div class="main-widget red" title="{{ objects_count }}">
+                        <div class="count">
+                           {{ objects_count|format_k  }}
+                        </div>
+                        <div>
+                            <h1>Total Registries Table</h1>
+                            <p>The Count table in market_sentiment_backoffice database.</p>
+                        </div>
+                    </div>
+                    <div class="main-widget yellow" title="{{ publish_reports }}">
+                       <div class="count">
+                           {{ publish_reports|format_k  }}
+                        </div>
+                        <div>
+                            <h1>Published News Count</h1>
+                            <p>The Total count of news in the wp database.</p>
+                        </div>
+                    </div>
+                    <div class="main-widget pink" title="{{  pending_reports }}">
+                        <div class="count">
+                           {{  pending_reports|format_k  }}
+                        </div>
+                        <div>
+                            <h1>Pending News Count</h1>
+                            <p>The total count of news not published yet.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-nav-tabs card-plain">
+                    <div class="card-header card-header-danger header-primary">
+                        <div class="nav-tabs-navigation">
+                            <div class="nav-tabs-wrapper">
+                                <ul class="nav nav-tabs" data-tabs="tabs">
+                                    <li class="tab-primary-dash active"><a class="nav-link active" href="#NotPublishedReports" data-toggle="tab">Pending Reports</a></li>
+                                    <li class="tab-primary-dash"><a class="nav-link" href="#PublishedReports" data-toggle="tab">Published Reports</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body ">
+                        <div class="tab-content text-center">
+                            <div class="tab-pane active" id="NotPublishedReports" style="text-align: left;">
+{#                                Not Published View 🛑  #}
+                                <div style="margin-right: 25px;width: 75%;margin-top: 15px;">
+                                    <p style="margin-bottom: 10px">Search Bar</p>
+                                    <div class="form form-pubPanel" id="searchFormPubPanel" style="grid-template-columns: 10% 80% 15%; !important;">
+                                      <select id="column" name="column" class="btn btn-simple btn-github">
+                                        <option value="Title">Title</option>
+                                        <option value="Tags">Tags</option>
+                                        <option value="Categories">Categories</option>
+                                      </select>
+                                      <input list="browsers" name="browser" id="search-report" placeholder="Search any ..." class="form-control form-input">
+                                      <datalist id="browsers">
+                                      </datalist>
+                                      <input type="submit" value="submit" id="submitBar" class="btn btn-simple btn-github" onclick="searchReport()">
+                                    </div>
+                                    <button onclick="submitReports()" class="btn btn-default btn-round animation-on-hover" style="height: 35px;padding: 0px 45px; margin-bottom: 35px;margin-top: 35px;position: absolute;right: 15px;top: 95px;">Publish News</button>
+                                </div>
+                                <div class="card card-tasks" style="height: 750px; margin-top: 40px;">
+                                    <div class="card-body" style="height: 750px">
+                                    <div class="table-full-width table-responsive" id="tableMainContainer">
+                                        <table class="table tablesorter" id="tableTable">
+                                            <colgroup>
+                                               <col span="1" id="id">
+                                               <col span="1" id="title">
+                                               <col span="1" id="tags">
+                                               <col span="1" id="categories">
+                                               <col span="1" id="created_at">
+                                               <col span="1" id="post_detail">
+                                               <col span="1" id="publish">
+                                            </colgroup>
+                                            <thead>
+                                                <tr>
+                                                    <th id="id">ID</th>
+                                                    <th id="title">Title</th>
+                                                    <th id="tags">Tags</th>
+                                                    <th id="categories">Categories</th>
+                                                    <th id="created_at">Date Created</th>
+                                                    <th id="post_detail"></th>
+                                                    <th id="publish"></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="pendingNewBody">
+                                                {% for report in reports_pending %}
+                                                        <tr>
+                                                            <td class="id" title="{{ report.id }}">
+                                                                <button class="btn btn-secondary detail-button" onclick="myFunction(this.parentNode)" style="padding: 5px 5px;">
+                                                                    <i class="tim-icons icon-key-25" style="font-size: 0.8em;"></i>
+                                                                </button>
+                                                            </td>
+                                                            <td>{{ report.title }}</td>
+                                                            <td>
+                                                                <ol style="display: flex; flex-wrap: wrap; padding: 0; list-style-type: none;">
+                                                                    {% for tag in report.tags|tags_formatter %}
+                                                                        <li class="badge badge-pill badge-info" style="display: inline; margin-right: 4px; margin-bottom: 5px">{{ tag }}{% if not forloop.last %}{% endif %}</li>
+                                                                    {% empty %}
+                                                                        <li style="display: inline">No Tags</li>
+                                                                    {% endfor %}
+                                                                </ol>
+                                                            </td>
+                                                            <td><ol style="display: flex; flex-wrap: wrap; padding: 0; list-style-type: none;">
+                                                                {% if report.categories %}
+                                                                    {% for category in report.categories|tags_formatter %}
+                                                                        <li class="badge badge-danger" style="margin-right: 4px; margin-bottom: 5px;background: linear-gradient(60deg, rgba(86, 178, 234, 0.69) 0%, rgba(59, 148, 213, 0.49) 100%);">
+                                                                            {{ category }}
+                                                                        </li>
+                                                                    {% empty %}
+                                                                        <li></li>
+                                                                    {% endfor %}
+                                                                {% else %}
+                                                                    <li></li>
+                                                                {% endif %}
+                                                            </ol></td>
+                                                            <td>{{ report.date_created }}</td>
+                                                            <td style="padding: 12px 0px !important;" title={{ report.id }}>
+                                                                <button class="btn btn-secondary btn-link" onclick="displayResponse(this.parentNode)" style="padding: 0px 0px;">
+                                                                    <i class="tim-icons icon-simple-add" style="font-size: 0.8em;"></i>
+                                                                </button>
+                                                            </td>
+                                                            <td><div class="form-check">
+                                                             <label class="form-check-label">
+                                                                 <input class="form-check-input" type="checkbox" value="{{ report.id }}" name="reports"/>
+                                                                 <span class="form-check-sign">
+                                                                     <span class="check"></span>
+                                                                 </span>
+                                                             </label>
+                                                            </div></td>
+                                                        </tr>
+                                                {% empty %}
+                                                <tr>
+                                                    <td colspan="10">No News Pending</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                </div>  
+                                {#       Carusel < ... 766 pages ... >#}
+                                <nav aria-label="Page navigation example">
+                                    <div class="pagination justify-content-center" style="width: 100%; display: flex; align-items: center; flex-direction: row; justify-content: center">
+                                        {% if reports_pending.has_previous %}
+                                            <li class="pagination:arrow page-item"><a href="?page=1"><i class="tim-icons icon-double-left"></i></a></li>
+                                            <li class="pagination:arrow page-item"><a href="?page={{ reports_pending.previous_page_number }}"> <i class="tim-icons icon-minimal-left"></i></a></li>
+                                        {% endif %}
+                                        <div class="pagination:number pagination:active">{{ reports_pending.number }}</div>
+                                        {% if reports_pending.has_next %}
+                                            <div class="pagination-number">{{ reports_pending.paginator.num_pages }}</div>
+                                            <li class="pagination:arrow page-item"><a href="?page={{ reports_pending.next_page_number }}"><i class="tim-icons icon-minimal-right"></i></a></li>
+                                            <li class="pagination:arrow page-item"><a href="?page={{ reports_pending.paginator.num_pages }}"><i class="tim-icons icon-double-right"></i></a></li>
+                                        {% endif %}
+                                    </div>
+                                </nav>
+                            </div>
+                            <div class="tab-pane" id="PublishedReports" style="text-align: left;">
+{#                                Published View 💚 #}
+                                <div style="margin-right: 25px;width: 75%;margin-top: 15px;">
+                                    <p style="margin-bottom: 10px">Search Bar</p>
+                                    <div class="form form-pubPanel" id="searchFormPubPanel" style="grid-template-columns: 10% 80% 15%; !important;">
+                                      <select id="column" name="column" class="btn btn-simple btn-github">
+                                        <option value="Title">Title</option>
+                                        <option value="Tags">Tags</option>
+                                        <option value="Categories">Categories</option>                                      </select>
+                                      <input list="browsers" name="browser" id="search-report" placeholder="Search any ..." class="form-control form-input">
+                                      <datalist id="browsers">
+                                      </datalist>
+                                      <input type="submit" value="submit" id="submitBar" class="btn btn-simple btn-github" onclick="searchReport()">
+                                    </div>
+                                </div>
+                                <div class="card card-tasks" style="height: 750px; margin-top: 40px;">
+                                    <div class="card-body" style="height: 750px">
+                                    <div class="table-full-width table-responsive" id="tableMainContainer">
+                                        <table class="table tablesorter" id="tableTable">
+                                            <colgroup>
+                                               <col span="1" id="id">
+                                               <col span="1" id="title">
+                                               <col span="1" id="tags">
+                                               <col span="1" id="categories">
+                                               <col span="1" id="created_at">
+                                               <col span="1" id="post_detail">
+                                            </colgroup>
+                                            <thead>
+                                                <tr>
+                                                    <th id="id">ID</th>
+                                                    <th id="title">Title</th>
+                                                    <th id="tags">Tags</th>
+                                                    <th id="categories">Categories</th>
+                                                    <th id="created_at">Date Published</th>
+                                                    <th id="post_detail"></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="publishNewBody">
+                                                {% for report in reports %}
+                                                        <tr>
+                                                            <td class="id" title="{{ report.id }}">
+                                                                <button class="btn btn-secondary detail-button" onclick="myFunction(this.parentNode)" style="padding: 5px 5px;">
+                                                                    <i class="tim-icons icon-key-25" style="font-size: 0.8em;"></i>
+                                                                </button>
+                                                            </td>
+                                                            <td>{{ report.title }}</td>
+                                                            <td>
+                                                                <ol style="display: flex; flex-wrap: wrap; padding: 0; list-style-type: none;">
+                                                                    {% for tag in report.tags|tags_formatter %}
+                                                                        <li class="badge badge-pill badge-info" style="display: inline; margin-right: 4px; margin-bottom: 5px">{{ tag }}{% if not forloop.last %}{% endif %}</li>
+                                                                    {% empty %}
+                                                                        <li style="display: inline">No Tags</li>
+                                                                    {% endfor %}
+                                                                </ol>
+                                                            </td>
+                                                            <td><ol style="display: flex; flex-wrap: wrap; padding: 0; list-style-type: none;">
+                                                                {% if report.categories %}
+                                                                    {% for category in report.categories|tags_formatter %}
+                                                                        <li class="badge badge-danger" style="margin-right: 4px; margin-bottom: 5px;background: linear-gradient(60deg, rgba(86, 178, 234, 0.69) 0%, rgba(59, 148, 213, 0.49) 100%);">
+                                                                            {{ category }}
+                                                                        </li>
+                                                                    {% empty %}
+                                                                    {% endfor %}
+                                                                {% else %}
+                                                                <li></li>
+                                                                {% endif %}
+                                                            </ol></td>
+                                                            <td>{{ report.date_publish }}</td>
+                                                            <td style="padding: 12px 0px !important;" title={{ report.id }}>
+                                                                <button class="btn btn-secondary btn-link" onclick="displayResponse(this.parentNode)" style="padding: 0px 0px;">
+                                                                    <i class="tim-icons icon-simple-add" style="font-size: 0.8em;"></i>
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                {% empty %}
+                                                <tr>
+                                                    <td colspan="10">No News Published.</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                </div>
+                                {#       Carusel < ... 766 pages ... >#}
+                                <nav aria-label="Page navigation example">
+                                    <div class="pagination justify-content-center" style="width: 100%; display: flex; align-items: center; flex-direction: row; justify-content: center">
+                                        {% if reports.has_previous %}
+                                            <li class="pagination:arrow page-item"><a href="?page=1"><i class="tim-icons icon-double-left"></i></a></li>
+                                            <li class="pagination:arrow page-item"><a href="?page={{ reports.previous_page_number }}"> <i class="tim-icons icon-minimal-left"></i></a></li>
+                                        {% endif %}
+                                        <div class="pagination:number pagination:active">{{ reports.number }}</div>
+                                        {% if reports.has_next %}
+                                            <div class="pagination-number">{{ reports.paginator.num_pages }}</div>
+                                            <li class="pagination:arrow page-item"><a href="?page={{ reports.next_page_number }}"><i class="tim-icons icon-minimal-right"></i></a></li>
+                                            <li class="pagination:arrow page-item"><a href="?page={{ reports.paginator.num_pages }}"><i class="tim-icons icon-double-right"></i></a></li>
+                                        {% endif %}
+                                    </div>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="infoModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <span class="close">&times;</span>
+                        <div id="modal-body">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock content %}
+
+{% block javascripts %}
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+    async function submitReports() {
+        const checkboxes = document.querySelectorAll('input[name="reports"]:checked');
+        const countContainer = document.querySelector('.main-widget.yellow .count');
+        const publishReports = parseInt('{{ publish_reports }}', 10);
+        const selectedReports = Array.from(checkboxes).map(checkbox => checkbox.value);
+
+        const newCount = publishReports + selectedReports.length;
+        countContainer.innerHTML = `${newCount}`;
+
+        const results = await Promise.allSettled(
+            selectedReports.map(async (id) => {
+                try {
+                    await publish(id);
+                    await changeState(id);
+                } catch (error) {
+                    console.error(`Error processing report ${id}:`, error);
+                    Swal.fire({
+                        title: 'Error',
+                        text: `Failed to process report ${id}.`,
+                        icon: 'error',
+                    });
+                }
+            })
+        );
+
+        const successCount = results.filter(result => result.status === 'fulfilled').length;
+        Swal.fire({
+            title: 'Processing Complete',
+            text: `${successCount} reports processed successfully.`,
+            icon: 'info',
+        });
+    }
+
+    async function changeState(id) {
+        const url = `{% url 'scraping:change_state' 0 %}`.replace('0', id);
+        try {
+            const response = await fetch(url, { method: 'GET' });
+            const data = await response.json();
+            if (!data.success) {
+                throw new Error(data.error || 'Failed to change state.');
+            }
+        } catch (error) {
+            console.error(`Error changing state for ${id}:`, error);
+            throw error;
+        }
+    }
+
+    async function publish(id) {
+        const formData = new FormData();
+        formData.append('postId', id);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        try {
+            const response = await fetch("{% url 'news_controler:publish_report' %}", {
+                method: 'POST',
+                body: formData,
+            });
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            const data = await response.json();
+
+
+        } catch (error) {
+            console.error(`Error publishing ${id}:`, error);
+            throw error;
+        }
+    }
+    </script>
+{#    Copy Id Logic #}
+    <script>
+        function myFunction(element) {
+            var url = element.title;
+            navigator.clipboard.writeText(url).then(() => {
+              Swal.fire({
+                  position: "top-center",
+                  title: "copy in clipboard",
+                  showConfirmButton: false,
+                  timer: 500,
+                  width: 600,
+                  height: 200,
+                });
+            }).catch((error) => {
+              console.error("Error copying URL: ", error);
+            });
+
+            }
+        function resetForm(){
+            window.location.reload(true);
+        }
+    </script>
+{#    Style Header Logic #}
+    <script>
+    $(document).ready(function() {
+        var nav = $('.nav-tabs-wrapper');
+        var line = $('<div />').addClass('line').appendTo(nav);
+    
+        var active = nav.find('.active');
+        var pos = 0;
+        var wid = 0;
+    
+        if (active.length) {
+            pos = active.position().left;
+            wid = active.width();
+            line.css({
+                left: pos,
+                width: wid
+            });
+        }
+    
+        nav.find('ul li a').click(function(e) {
+            e.preventDefault();
+            if (!$(this).parent().hasClass('active') && !nav.hasClass('animate')) {
+    
+                nav.addClass('animate');
+    
+                var _this = $(this);
+    
+                nav.find('ul li').removeClass('active');
+    
+                var position = _this.parent().position();
+                var width = _this.parent().width();
+    
+                if (position.left >= pos) {
+                    line.animate({
+                        width: ((position.left - pos) + width)
+                    }, 300, function() {
+                        line.animate({
+                            width: width,
+                            left: position.left
+                        }, 150, function() {
+                            nav.removeClass('animate');
+                        });
+                        _this.parent().addClass('active');
+                    });
+                } else {
+                    line.animate({
+                        left: position.left,
+                        width: ((pos - position.left) + wid)
+                    }, 300, function() {
+                        line.animate({
+                            width: width
+                        }, 150, function() {
+                            nav.removeClass('animate');
+                        });
+                        _this.parent().addClass('active');
+                    });
+                }
+    
+                pos = position.left;
+                wid = width;
+            }
+        });
+    });
+    </script>
+{#    Display Details popUp #}
+    <script>
+        function showPopup(newsId) {
+            $.ajax({
+                url: "{% url 'news_controler:reports_detail' 0 %}".replace('0', newsId), 
+                method: 'GET',
+                success: function(data) {
+                    $('#modal-body').append(data);
+                    $('#infoModal').show();
+                },
+                error: function(error) {
+                    alert("There was an error fetching the related records: " + error.statusText);
+                }
+            });
+        }
+    
+        $(document).on('click', '.close', function() {
+            $('#infoModal').hide();
+        });
+        $(window).on('click', function(event) {
+            if (event.target === document.getElementById('infoModal')) {
+                $('#infoModal').hide();
+            }
+        });
+    
+        function displayResponse(parentNode) {
+            var id = parentNode.title; 
+            showPopup(id);
+        }
+    </script>
+{#    Search Bar #}
+    <script>
+        function searchReport() {
+            try {
+                const valueId = document.getElementById('search-report').value;
+                const activeLink = document.querySelector('.nav-link.active');
+                const tableBody = activeLink.getAttribute('href') === '#NotPublishedReports' ? 'pendingNewBody' : 'publishNewBody';
+
+                const table = document.getElementById(tableBody);
+                fetch("{% url 'news_controler:load_report' 'REPORT_ID' %}".replace('REPORT_ID', valueId))
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            table.innerHTML = '';
+                            const report = data.report;
+                            const date = activeLink.getAttribute('href') === '#NotPublishedReports' ? report.date_created : report.date_publish 
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td class="id" title="${report.id}">
+                                    <button class="btn btn-secondary detail-button" onclick="myFunction(this.parentNode)" style="padding: 5px 5px;">
+                                        <i class="tim-icons icon-key-25" style="font-size: 0.8em;"></i>
+                                    </button>
+                                </td>
+                                <td>${report.title}</td>
+                                <td>
+                                    <ol style="display: flex; flex-wrap: wrap; padding: 0; list-style-type: none;">
+                                        ${
+                                            report.tags && report.tags.length > 0
+                                                ? report.tags.map(tag => `
+                                                    <li class="badge badge-pill badge-info" style="display: inline; margin-right: 4px; margin-bottom: 5px;">${tag}</li>
+                                                `).join('')
+                                                : '<li style="display: inline">No Tags</li>'
+                                        }
+                                    </ol>
+                                </td>
+                                <td>
+                                    <ol style="display: flex; flex-wrap: wrap; padding: 0; list-style-type: none;">
+                                        ${
+                                            report.categories && report.categories.length > 0
+                                                ? report.categories.map(category => `
+                                                    <li class="badge badge-danger" style="margin-right: 4px; margin-bottom: 5px; background: linear-gradient(60deg, rgba(86, 178, 234, 0.69) 0%, rgba(59, 148, 213, 0.49) 100%);">
+                                                        ${category}
+                                                    </li>
+                                                `).join('')
+                                                : '<li></li>'
+                                        }
+                                    </ol>
+                                </td>
+                                <td>${date}</td>
+                                <td style="padding: 12px 0px !important;" title=${report.id}>
+                                    <button class="btn btn-secondary btn-link" onclick="displayResponse(this.parentNode)" style="padding: 0px 0px;">
+                                        <i class="tim-icons icon-simple-add" style="font-size: 0.8em;"></i>
+                                    </button>
+                                </td>
+                            `;
+                            
+                            if (activeLink.getAttribute('href') === '#NotPublishedReports'){
+                                row.innerHTML +=
+                                    `
+                                    <td><div class="form-check">
+                                     <label class="form-check-label">
+                                         <input class="form-check-input" type="checkbox" value="${report.id}" name="reports"/>
+                                         <span class="form-check-sign">
+                                             <span class="check"></span>
+                                         </span>
+                                     </label>
+                                    </div></td>
+                                    `;
+                            }
+                            table.appendChild(row);
+                        } else {
+                            alert('No Report with that ID');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Error en la solicitud');
+                    });
+    
+            } catch (error) {
+                alert(`ERROR TRY AGAIN :: ${error.message}`);
+            }
+        }
+    </script>
+{% endblock javascripts %}

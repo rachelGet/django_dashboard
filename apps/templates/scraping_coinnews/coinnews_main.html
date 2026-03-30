@@ -1,0 +1,438 @@
+{% extends "layouts/base.html" %}
+{% block title %} Dashboard {% endblock %}
+{% block stylesheets %}{% endblock stylesheets %}
+{% load custom_filters %}
+{% load humanize %}
+{% block content %}
+
+    <div class="content">
+        <div>
+            <h1 style="font-size: 24px; margin: 20px 65px;">CoinTelegraph</h1>
+            <p style="margin: 10px 65px; ">In the News View, you can view all available records and detailed information for a specific record in the database. Note that while you can see the details, editing any fields is not possible from this view. Users can search for specific records using the search bar and filter records by a specific date and time (year, month, day, and hour).</p>
+        </div>
+        <div class="widgets-container">
+            <div class="main-widget blue">
+                <div class="count" title="{{ widget.2.sitemap }}">
+                   {{ widget.2.sitemap|format_k  }}
+                </div>
+                <div>
+                    <h1>Sitemap Total Registries</h1>
+                    <p>From sitemap table in scraping-cointelegraph database.</p>
+                </div>
+            </div>
+            <div class="main-widget red">
+                <div class="count" title="{{ widget.3.sitemapChild }}">
+                   {{ widget.3.sitemapChild|format_k  }}
+                </div>
+                <div>
+                    <h1>SitemapChild Total Registries</h1>
+                    <p>From sitemapchild table in scraping-cointelegraph database.</p>
+                </div>
+            </div>
+            <div class="main-widget yellow" title="{{ widget.1.news }}">
+               <div class="count">
+                   {{ widget.1.news|format_k  }}
+                </div>
+                <div>
+                    <h1>News Total Registries</h1>
+                    <p>From news table in scraping-cointelegraph database.</p>
+                </div>
+            </div>
+            <div class="main-widget pink" title="{{  widget.0.duplicated }}">
+                <div class="count">
+                   {{  widget.0.duplicated|format_k  }}
+                </div>
+                <div>
+                    <h1>SitemapChild Urls Duplicated</h1>
+                    <p>From sitemapchild table in scraping-cointelegraph database.</p>
+                </div>
+            </div>
+        </div>
+{#        <div class="lava-lamp">#}
+{#            <div class="bubble"></div>#}
+{#            <div class="bubble1"></div>#}
+{#            <div class="bubble2"></div>#}
+{#            <div class="bubble3"></div>#}
+{#        </div>#}
+
+        <div class="dashboard-container horizontal main">
+{#                PIE DATABASE CHARTS AnD TAGS Bars           #}
+            <div style="display: flex; flex-direction: column; max-width: 153px; flex-wrap: wrap; margin-right: 0px">
+                <div style="width: 100%;background: linear-gradient(180deg, rgba(54,61,75,0.4) 0%, rgba(77, 80, 87, 0.18) 100%);border-radius: .5em;padding: 0px 15px;">
+                 <p style="margin-bottom: 2px !important; font-size: 9px !important; margin-top: 10px !important;" >Processed Sitemaps: SitemapTable</p>
+                 <div class="main-graph-card side">
+                     <canvas id="sitemapProcessed"></canvas>
+                     <div class="percentage-label sitemap">0%</div>
+                     <div class="percentage-label down">{{ pie_charts.0.processed_sitemap.datasets.0.data.1 }}<i class="tim-icons icon-minimal-down"></i></div>
+                 </div>
+                 <p style="margin-bottom: 2px !important; font-size: 9px !important; margin-top: 10px !important;">Processed SitemapChilds: SitemapChild Table</p>
+                 <div class="main-graph-card side">
+                     <canvas id="sitemapchildProcessed"></canvas>
+                     <div class="percentage-label sitemapchild">0%</div>
+                     <div class="percentage-label down">{{ pie_charts.1.processed_sitemapchild.datasets.0.data.1 }}<i class="tim-icons icon-minimal-down"></i></div>
+                 </div>
+                </div>
+                <div class="progress-bars-container" style="display:flex;flex-direction: column; gap:25px;  flex: 1 1 auto; min-width: 100px;width: 100%;  margin-top: 5px;background: linear-gradient(180deg, rgba(54,61,75,0.4) 0%, rgba(77,80,87,0.46) 100%);border-radius: .5em;padding-right: 20px;padding-left: 14px;padding-top: 40px;">
+                    <p>Main Tags</p>
+                    {% with widget.1.news as news %}
+                    {% with topics.0.Bitcoin as bitcoin_topic %}
+                    <div class="progress-container progress-success">
+                        <span class="progress-badge">Bitcoin </span><h5>- {{ bitcoin_topic }}</h5>
+                        <div class="progress"  style="height: 13px">
+                            <div class="progress-bar animation-progress" role="progressbar" aria-valuenow="{{ news|percentage:bitcoin_topic }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ news|percentage:bitcoin_topic }}%;">
+                                <span class="progress-value">{{ news|percentage:bitcoin_topic }}%</span>
+                            </div>
+                        </div>
+                    </div>
+                        {% endwith bitcoin_topic %}
+                    {% with topics.1.Litecoin as Litecoin %}
+                    <div class="progress-container progress-info">
+                        <span class="progress-badge">Litecoin </span><h5>- {{ Litecoin }}</h5>
+                        <div class="progress" style="height: 13px">
+                            <div class="progress-bar animation-progress" role="progressbar" aria-valuenow="{{ news|percentage:Litecoin }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ news|percentage:Litecoin }}%;">
+                                <span class="progress-value">{{ news|percentage:Litecoin }}%</span>
+                            </div>
+                        </div>
+                    </div>
+                        {% endwith %}
+                    {% with topics.2.Ethereum as Ethereum %}
+                    <div class="progress-container progress-primary">
+                        <span class="progress-badge">Ethereum </span><h5>- {{ Ethereum }}</h5>
+                        <div class="progress" style="height: 13px">
+                            <div class="progress-bar animation-progress" role="progressbar" aria-valuenow="{{ news|percentage:Ethereum }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ news|percentage:Ethereum }}%;">
+                                <span class="progress-value">{{ news|percentage:Ethereum }}%</span>
+                            </div>
+                        </div>
+                    </div>
+                        {% endwith %}
+                    {% with topics.3.Blockchain as Blockchain %}
+
+                    <div class="progress-container progress-warning">
+                        <span class="progress-badge">Blockchain </span><h5>- {{ Blockchain }}</h5>
+                        <div class="progress" style="height: 13px">
+                            <div class="progress-bar animation-progress" role="progressbar" aria-valuenow="{{ news|percentage:Blockchain }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ news|percentage:Blockchain }}%;">
+                                <span class="progress-value">{{ news|percentage:Blockchain }}%</span>
+                            </div>
+                        </div>
+                    </div>
+                        {% endwith %}
+                    {% with topics.4.Cryptocurrencies as Cryptocurrencies %}
+
+                    <div class="progress-container progress-danger" style="padding: 0px 5px;">
+                        <span class="progress-badge">Cryptocurrencies <h5>- {{ Cryptocurrencies }}</h5></span>
+                        <div class="progress" style="height: 13px">
+                            <div class="progress-bar animation-progress" role="progressbar" aria-valuenow="{{ news|percentage:Cryptocurrencies }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ news|percentage:Cryptocurrencies }}%;">
+                                <span class="progress-value">{{ news|percentage:Cryptocurrencies }}%</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
+                </div>
+            </div >
+{#               THE OTHERS CHARTS        #}
+            <div>
+                <div class="dashboard-container horizontal" style="background: linear-gradient(180deg, rgba(54,61,75,0.4) 0%, rgba(77, 80, 87, 0.18) 100%);height: 541px;border-radius: .5em;padding: 25px 5px;">
+                    <div class="main-graph-card" style="display: block; box-sizing: border-box; width: 337px; max-height: 445px; height: 445px;"><p style="margin-bottom: 10px; margin-left: 18px">Average Posts per Month</p> <canvas id="newsLastMonths" style="margin-left: 15px;"></canvas></div>
+                    <div class="main-graph-card" style="width:770px !important; max-width:900px; margin-left: 30px"><p style="margin-bottom: 10px">Published Posts by Month (This Year 2024)</p>
+                        <canvas id="newsLastYear" style="height: 100% !important;"></canvas>
+                    </div>
+                    <div style="width: 290px; padding-right:10px; margin-left: 25px">
+                        <div class="main-graph-card" style="width: 100% !important; height: 200px; margin-bottom: 70px"><p>Authors Contribution</p><canvas id="authorsPie"></canvas>
+                            {% with pie_charts.3.authors_news as authors %}
+                            <div class="percentage-label" style="top: 58.8%; left: 49.1%">
+                                <div class="legend">
+                                    <h1>LEGEND</h1>
+                                    <div class="ranking"><div class="circle" style="background-color: {{ authors|first:'backgroundColor' }}"></div><h5>1th: <b>{{ authors|first:'labels' }}</b> {{ authors|first:'percentage' }}%</h5></div>
+                                    <div class="ranking"><div class="circle" style="background-color: {{ authors|second:'backgroundColor' }}"></div><h5>2th: <b>{{ authors|second:'labels' }}</b>{{ authors|second:'percentage' }}%</h5></div>
+                                    <div class="ranking"><div class="circle" style="background-color: {{ authors|third:'backgroundColor' }}"></div><h5>3th: <b>{{ authors|third:'labels' }} </b>{{ authors|third:'percentage' }}%</h5></div>
+                                    <div class="ranking"><div class="circle" style="background-color: {{ authors|forth:'backgroundColor' }}"></div><h5>4th: <b>{{ authors|forth:'labels' }} </b>{{ authors|forth:'percentage' }}%</h5></div>
+                                </div>
+                            </div>
+                            {% endwith %}
+                        </div>
+                        <div class="main-graph-card" style="width: 100% !important; height: 200px"><p style="margin-bottom: 10px;">Posts by Author: Specific Post Contributions</p><canvas id="authorsBar"></canvas></div>
+
+                    </div>
+                </div>
+
+                <div class="dashboard-container horizontal" style="margin-top: 5px; margin-left: 0px">
+                     <div class="main-graph-card" style="width: 1145px !important; max-width: none !important;margin-right:5px;padding: 30px 45px;background: linear-gradient(180deg, rgba(54,61,75,0.4) 0%, rgba(77,80,87,0.46) 100%);border-radius: .5em;"><p style="margin-bottom: 10px">Monthly Volume: Historical Trend</p>
+                         <canvas id="newsMonthAll" style="max-height: 450px"></canvas>
+                     </div>
+                     <div style="width: 325px">
+                        {% with topics.0.Bitcoin as bitcoin_topic %}
+                        <div class="main-graph-card" style="width: 100% !important; margin-top: 5px !important;background: linear-gradient(180deg, rgba(54,61,75,0.4) 0%, rgba(77,80,87,0.46) 100%);padding: 10px;border-radius: .5em;">
+                            <p>Bitcoin Main Tag</p>
+                            <div class="progress-container progress-danger">
+                            <div class="progress" style="height: 43px; border-radius: 5em;margin: 25px 0px;">
+                                <div class="progress-bar animation-progress-main" role="progressbar" aria-valuenow="{{ news|percentage:bitcoin_topic }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ news|percentage:bitcoin_topic }}%;">
+                                </div>
+                            </div>
+                            </div>
+                            <span>Bitcoin</span>
+                            <span class="progress-value" style="font-size: 15px;font-weight: bold;letter-spacing: 0.08rem;margin-bottom: -4px;">{{ news|percentage:bitcoin_topic }}%</span>
+                            <span class="progress-value" style="font-weight: initial;font-size: 12px;font-family:'Nunito'">{{ bitcoin_topic|intcomma }} New in table</span>
+                        </div>
+                     </div>
+                    {% endwith %}
+                    {% endwith %}
+                </div>
+                <button class="btn btn-info btn-round animation-on-hover" onclick="displayTableTags()" style="position: absolute; height: 25px; padding: 0px 30px; font-size: 12px; font-weight: 400; right: 45px; margin-top: 55px;">All Tags</button>
+            </div>
+         <div id="infoModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <span class="close">&times;</span>
+                        <div id="modal-body">
+                            <!-- The AJAX response will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+        </div>
+    </div>
+
+{% endblock content %}
+{% block javascripts %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.2.1/dist/chart.umd.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function displayTableTags() {
+            $.ajax({
+                url: 'tags/',
+                method: 'GET',
+                success: function(data) {
+                    $('#modal-body').html(data);
+                    $('#infoModal').show();
+                },
+                error: function(error) {
+                    alert("There was an error fetching the related records:", error);
+                }
+            });
+        }
+
+        $(document).on('click', '.close', function() {
+            $('#infoModal').hide();
+        });
+
+        $(window).on('click', function(event) {
+            if (event.target === document.getElementById('infoModal')) {
+                $('#infoModal').hide();
+            }
+        });
+    </script>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const pieData1 = {{ pie_charts.0.processed_sitemap|safe }};
+        const pieData2 = {{ pie_charts.1.processed_sitemapchild|safe }};
+        const authorsPie = {{ pie_charts.3.authors_news|safe }};
+
+        const percentage = (data) => {
+            return (data.datasets[0].data[1] * 100) / (data.datasets[0].data[0] + data.datasets[0].data[1]);
+        }
+
+        const updatePercentageLabels = (className, data) => {
+            const elements = document.getElementsByClassName(className);
+            for (let i = 0; i < elements.length; i++) {
+                elements[i].innerText = `${percentage(data).toFixed(2)}%`;
+            }
+        }
+
+        updatePercentageLabels('sitemap', pieData1);
+        updatePercentageLabels('sitemapchild', pieData2);
+
+        const createConfig = (data, type, genre) => {
+            return {
+                type:type,
+                data: data,
+                options: {
+                cutout: genre ? false:'20%',
+                responsive: true,
+                 datasets: {
+                    doughnut: {
+                       borderRadius: genre ? 20:0,
+                       spacing: 1.5,
+                    },
+                 },
+                 layout: {
+                    padding: {
+                        top: 0,
+                        bottom: 0,
+                        left: 0,
+                        right: 0
+                    }
+                },
+                 maintainAspectRatio: false,
+                 plugins: {
+                    legend: {
+                       display: false,
+                    },
+                    datalabels: {
+                       display: false,
+                    },
+             }
+            }
+            };
+            };
+
+        // Renderizar los gráficos de torta.
+        new Chart(document.getElementById('sitemapProcessed'), createConfig(pieData1, 'doughnut', 'table'));
+        new Chart(document.getElementById('authorsPie'), createConfig(authorsPie,'doughnut', false));
+        new Chart(document.getElementById('sitemapchildProcessed'), createConfig(pieData2,'doughnut', 'table'));
+        Chart.defaults.plugins.legend.display = false;
+    });
+    </script>
+    {{bar_charts.0.mean_per_month|json_script:'data'}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const barDataAuthor = {{ bar_charts.1.author_news_count|safe }};
+            const ctx2 = document.getElementById("authorsBar").getContext('2d');
+            const data = JSON.parse(document.getElementById('data').textContent);
+
+            // Chart.js configuration options
+            var options = {
+                elements: {
+                    rectangle: {
+                        borderWidth: 0
+                    }
+                },
+                layout: {
+                    padding: 0
+                },
+                plugins: {
+                    legend: {
+                        display: false,
+                    },
+                    title: {
+                        display: false
+                    },
+                    tooltip: {
+                        intersect: false,
+                        mode: "index",
+                        position: "nearest"
+                    }
+                },
+                maintainAspectRatio: false,
+                responsive: true,
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        title: {
+                            display: false,
+                        },
+                        stacked: false,
+                        ticks: {
+                            autoSkip: true,
+                            beginAtZero: true,
+                            font: { size: 10 },
+                            color: '#fff'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            display: true,
+                            color: 'rgba(232,234,244,0.15)',
+                            borderColor: 'transparent',
+                            borderDash: [5, 5],
+                            borderWidth: 1,
+                            lineWidth: 1
+                        },
+                        title: {
+                            display: false,
+                        },
+                        stacked: true,
+                        ticks: {
+                            beginAtZero: false,
+                            font: { size: 8 },
+                            color: '#fff',
+                            callback: function(value) {
+                                if (value >= 1000000) {
+                                    return (value / 1000000).toFixed(1) + 'M';
+                                } else if (value >= 1000) {
+                                    return (value / 1000).toFixed(1) + 'K';
+                                }
+                                return value;
+                            }
+                        }
+                    }
+                }
+            };
+
+            // Create the charts
+            var ctx = document.getElementById("newsLastMonths").getContext('2d');
+            new Chart(ctx, {type: "bar",data: data,options: options});
+            new Chart(ctx2,{type:"bar", data:barDataAuthor, options:options}); // Aquí he cambiado `option` a `options`
+        });
+    </script>
+
+    {{line_charts.0.processed_news2024|json_script:'data2024'}}
+    {{line_charts.1.month_count|json_script:'dataAll'}}
+    <script>
+    const lineData2024 = JSON.parse(document.getElementById('data2024').textContent);
+    const lineDataAll = JSON.parse(document.getElementById('dataAll').textContent);
+    const createChartLine = (data, type) => {
+        return {
+            type: type,
+            data: data,
+            options: { // Fixed 'option' to 'options' to match Chart.js configuration
+                plugins: {
+                    legend: {
+                        display: false,
+                    },
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false,
+                        },
+                        title: {
+                            display: false,
+                        },
+                        stacked: true,
+                        ticks: {
+                            autoSkip: true,
+                            beginAtZero: true,
+                            font: { size: 10 },
+                            color: '#fff',
+                        },
+                    },
+                    y: {
+                        grid: {
+                            display: true,
+                            color: 'rgba(232,234,244,0.15)',
+                            borderColor: 'transparent',
+                            borderDash: [5, 5],
+                            borderWidth: 1,
+                            lineWidth: 1,
+                        },
+                        title: {
+                            display: false,
+                        },
+                        stacked: true,
+                        ticks: {
+                            beginAtZero: false,
+                            font: { size: 8 },
+                            color: '#fff',
+                            callback: function(value) {
+                                if (value >= 1000000) {
+                                    return (value / 1000000).toFixed(1) + 'M';
+                                } else if (value >= 1000) {
+                                    return (value / 1000).toFixed(1) + 'K';
+                                }
+                                return value;
+                            },
+                        },
+                    },
+                },
+            },
+        };
+    };
+
+    // Create charts
+    new Chart(document.getElementById('newsLastYear'), createChartLine(lineData2024, 'line'));
+    new Chart(document.getElementById('newsMonthAll'), createChartLine(lineDataAll, 'line'));
+    </script>
+
+
+{% endblock javascripts %}

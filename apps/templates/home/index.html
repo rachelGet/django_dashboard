@@ -1,0 +1,775 @@
+{% extends "layouts/base.html" %}
+{% load custom_filters %}
+{% block title %} Dashboard {% endblock %} 
+
+<!-- Specific Page CSS goes HERE  -->
+{% block stylesheets %}
+<style>
+    .days a.has-published {
+        position: relative;
+    }
+    .days a.has-published::after {
+        content: '';
+        position: absolute;
+        bottom: 2px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background-color: #56f07e;
+    }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+
+    <div class="content">
+        <h1 style="font-weight: 200">Main DashBoard</h1>
+{#        <div class="card" style="margin-bottom: -40px;color: rgba(255,255,255, 0.75);font-weight: initial;box-shadow: 0 0px 0px 0px rgba(0, 0, 0, 0.1)">#}
+{#          <div class="card-body">#}
+{#            This is some text within a card body.#}
+{#          </div>#}
+{#        </div>#}
+        <div class="widgets-container" style="justify-content: space-between; gap: 7px">
+            <div class="main-widget red" style="gap: 10px;background: radial-gradient(circle 580px at 0% 0%, rgba(102, 148, 255, 0.1) 0%, rgba(40,39,42,0) 21%, rgba(40, 53, 75, 0.1) 50%);">
+                <div class="count gradient-text" style="font-size: 40px;margin: 0px;max-width: 82px;">
+                    {{ count_news|format_k }}
+                </div>
+                <div>
+                    <h3 style="font-weight: revert-layer; margin-bottom: 6px;margin-top: 9px;letter-spacing: .8px;text-transform: uppercase;font-size: 11px;">News Count</h3>
+                    <p style="font-weight: lighter;">Table in News CoinTelegraph.</p>
+                </div>
+            </div>
+            <div class="main-widget yellow" style="gap: 10px;background: radial-gradient(circle 580px at 0% 0%, rgba(102, 148, 255, 0.1) 0%, rgba(40,39,42,0) 21%, rgba(40, 53, 75, 0.1) 50%);">
+                <div class="count gradient-text" style="font-size: 40px;margin: 0px;max-width: 82px;">
+                    {{ count_sitemapchild|format_k  }}
+                </div>
+                <div>
+                    <h3 style="font-weight: revert-layer; margin-bottom: 6px;margin-top: 9px;letter-spacing: .8px;text-transform: uppercase;font-size: 11px;">SitemapChild Count</h3>
+                    <p style="font-weight: lighter;">Table SitemapChild CoinTelegraph.</p>
+                </div>
+            </div>
+            <div class="main-widget pink" style="gap: 10px;background: radial-gradient(circle 580px at 0% 0%, rgba(102, 148, 255, 0.1) 0%, rgba(40,39,42,0) 21%, rgba(40, 53, 75, 0.1) 50%);">
+                <div class="count gradient-text" style="font-size: 40px;margin: 0px;max-width: 82px;">
+                    {{ count_processed|format_k  }}
+                </div>
+                <div>
+                    <h3 style="font-weight: revert-layer; margin-bottom: 6px;margin-top: 9px;letter-spacing: .8px;text-transform: uppercase;font-size: 11px;">Processed Count</h3>
+                    <p style="font-weight: lighter;">True In process in news table.</p>
+                </div>
+            </div>
+            <div class="main-widget green" style="margin-left: 55px;gap: 10px;background: radial-gradient(circle 580px at 0% 0%, rgba(102, 148, 255, 0.1) 0%, rgba(40,39,42,0) 21%, rgba(40, 53, 75, 0.1) 50%);">
+                <div class="count gradient-text" style="font-size: 40px;margin: 0px;max-width: 82px;">
+                    {{ count_newsreport|format_k  }}
+                </div>
+                <div>
+                    <h3 style="font-weight: revert-layer; margin-bottom: 6px;margin-top: 9px;letter-spacing: .8px;text-transform: uppercase;font-size: 11px;">News Generated</h3>
+                    <p style="font-weight: lighter;">Total count new generated.</p>
+                </div>
+            </div>
+            <div class="main-widget green" style="gap: 10px;background: radial-gradient(circle 580px at 0% 0%, rgba(102, 148, 255, 0.1) 0%, rgba(40,39,42,0) 21%, rgba(40, 53, 75, 0.1) 50%);">
+                <div class="count gradient-text" style="font-size: 40px;margin: 0px;max-width: 82px;">
+                    {{ count_pending|format_k  }}
+                </div>
+                <div>
+                    <h3 style="font-weight: revert-layer; margin-bottom: 6px;margin-top: 9px;letter-spacing: .8px;text-transform: uppercase;font-size: 11px;">Pending News</h3>
+                    <p style="font-weight: lighter;">Count of news pending.</p>
+                </div>
+            </div>
+            <div class="main-widget green" style="gap: 10px;background: radial-gradient(circle 580px at 0% 0%, rgba(102, 148, 255, 0.1) 0%, rgba(40,39,42,0) 21%, rgba(40, 53, 75, 0.1) 50%);">
+                <div class="count gradient-text" style="font-size: 40px;margin: 0px;max-width: 82px;">
+                  {{ count_published|format_k  }}
+                </div>
+                <div>
+                    <h3 style="font-weight: revert-layer; margin-bottom: 6px;margin-top: 9px;letter-spacing: .8px;text-transform: uppercase;font-size: 11px;">Published News</h3>
+                    <p style="font-weight: lighter;">Count of News published.</p>
+                </div>
+            </div>
+        </div>
+        <div class="card card-nav-tabs card-plain">
+            <div class="card-header card-header-danger header-primary">
+                <div class="nav-tabs-navigation">
+                    <div class="nav-tabs-wrapper" style="padding: 0px;">
+                        <ul class="nav nav-tabs" data-tabs="tabs">
+                            <li class="tab-primary-dash active"><a class="nav-link active" href="#generalPanel" data-toggle="tab">General Panel</a></li>
+                            <li class="tab-primary-dash"><a class="nav-link" href="#coinTelegrphPanel" data-toggle="tab">CoinTelegrph Panel</a></li>
+                            <li class="tab-primary-dash"><a class="nav-link" href="#newsPanel" data-toggle="tab">News Panel</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body ">
+                <div class="tab-content text-center">
+                    <div class="tab-pane active" id="generalPanel" style="text-align: left;">
+{#                        <div class="card" style="margin-bottom: 10px;color: rgba(255,255,255, 0.75);font-weight: initial;box-shadow: 0 0px 0px 0px rgba(0, 0, 0, 0.1); width: 1050px;margin-left: 5px;">#}
+{#                          <div class="card-body">#}
+{#                            This is some text within a card body.#}
+{#                          </div>#}
+{#                        </div>#}
+                        <div class="graphs-section" style="width: 100%;height: auto;display: flex;flex-direction: row;gap: 5px;margin: 0px;padding: 0px;">
+                            <div class="container-one" style="width: 43%;height: auto;margin: 0px;padding: 0px;display: flex;flex-direction: column;gap: 5px;">
+                                <div class="calendar">
+                                    <div class="col leftCol">
+                                        <div class="content" style="padding: 15px 0px;">
+                                            <h2 class="date"><span id="current-day">Friday</span><span id="current-date">September 12th</span></h2>
+                                        </div>
+                                    </div>
+                                    <div class="col rightCol">
+                                        <div class="content" style="padding: 15px 0px;width: 100%;height: 100%;">
+                                            <ul class="months" style="padding: 0px;display: flex;gap: 6px;justify-content: center;margin-bottom: 9px">
+                                                <li><a href="javascript:void(0)" title="Jan" data-value="1">Jan</a></li>
+                                                <li><a href="javascript:void(0)" title="Feb" data-value="2">Feb</a></li>
+                                                <li><a href="javascript:void(0)" title="Mar" data-value="3">Mar</a></li>
+                                                <li><a href="javascript:void(0)" title="Apr" data-value="4">Apr</a></li>
+                                                <li><a href="javascript:void(0)" title="May" data-value="5">May</a></li>
+                                                <li><a href="javascript:void(0)" title="Jun" data-value="6">Jun</a></li>
+                                                <li><a href="javascript:void(0)" title="Jul" data-value="7">Jul</a></li>
+                                                <li><a href="javascript:void(0)" title="Aug" data-value="8">Aug</a></li>
+                                                <li><a href="javascript:void(0)" title="Sep" data-value="9">Sep</a></li>
+                                                <li><a href="javascript:void(0)" title="Oct" data-value="10">Oct</a></li>
+                                                <li><a href="javascript:void(0)" title="Nov" data-value="11">Nov</a></li>
+                                                <li><a href="javascript:void(0)" title="Dec" data-value="12">Dec</a></li>
+                                            </ul>
+                                            <ul class="weekday" style="display: flex;justify-content: space-between;padding: 0px 32px;margin-bottom: 7px">
+                                                <li><span title="Mon" data-value="1">Mon</span></li>
+                                                <li><span title="Tue" data-value="2">Tue</span></li>
+                                                <li><span title="Wed" data-value="3">Wed</span></li>
+                                                <li><span title="Thu" data-value="4">Thu</span></li>
+                                                <li><span title="Fri" data-value="5">Fri</span></li>
+                                                <li><span title="Sat" data-value="6">Sat</span></li>
+                                                <li><span title="Sun" data-value="7">Sun</span></li>
+                                            </ul>
+                                            <ul id="days-list" class="days" style="display: flex; flex-wrap: wrap; list-style-type: none; padding: 0px 21px;">
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="clearfix"></div>
+                                </div>
+                                <div class="card-graph general-bar" style="height: 600px;padding: 10px;">
+                                    <p style="margin-bottom: 11px !important; font-size: 9px !important; margin-top: -1px !important; margin-left: 10px;">Weekly Bar Graph</p>
+                                    <div style="height: 95%; width: 100%;padding: 10px 15px;">
+                                        <canvas id="myStackedBarChart"></canvas>
+                                    </div>
+
+                                </div>
+                                <div class="card-graph tags-graph" style="display: flex;flex-wrap: wrap;height: auto; background: transparent">
+                                    <div class="stock-box large" style="background-color: #1D24CA;">
+                                        <strong>BTC</strong>
+                                        <span>Bitcoin.</span>
+                                        <span>+35%</span>
+                                    </div>
+                                    <div class="stock-box small" style="background-color: #52D3D8;">
+                                        <strong>ETH</strong>
+                                        <span>Ethereum.</span>
+                                        <span>15%</span>
+                                    </div>
+                                    <div class="stock-box small" style="background-color: #96E9C6;">
+                                        <strong>USA</strong>
+                                        <span>United States.</span>
+                                        <span>15%</span>
+                                    </div>
+                                    <div class="stock-box small" style="background-color: #5356FF; width: 119px">
+                                        <strong>BLKC</strong>
+                                        <span>Blockchain</span>
+                                        <span>15%</span>
+                                    </div>
+                                    <div class="stock-box small" style="width: 320px;margin-top: -100px;margin-left: 200px; background-color: #3887BE;">
+                                        <strong>LTF</strong>
+                                        <span>Trading</span>
+                                        <span>35%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="container-two" style="align-content: baseline;width: -moz-available;display: grid;gap: 5px;">
+                                <div class="row-one" style="width:100%; height:250px; display: flex; gap:5px;">
+                                    <div class="card-graph gouges" style="flex-grow: 1;padding: 20px 5px;">
+                                        <p style="margin-bottom: 2px !important; font-size: 9px !important; margin-top: -10px !important; margin-left: 10px;">Generated News</p>
+                                        <div style="width: 98%; height: 90%; margin-top: 15px;">
+                                            <canvas id="gaugeOne"></canvas>
+                                        </div>
+                                    </div>
+                                    <div class="card-graph gouges" style="flex-grow: 1;padding: 20px 5px;">
+                                        <p style="margin-bottom: 2px !important; font-size: 9px !important; margin-top: -10px !important; margin-left: 10px;">In Process News</p>
+                                        <div style="width: 98%; height: 90%;margin-top: 15px;">
+                                            <canvas id="gaugeTwo"></canvas>
+                                        </div>
+                                    </div>
+                                    <div class="card-graph gouges" style="flex-grow: 1;padding: 20px 5px;">
+                                        <p style="margin-bottom: 2px !important; font-size: 9px !important; margin-top: -10px !important; margin-left: 10px;">Published News</p>
+                                        <div style="width: 98%; height: 90%;margin-top: 15px;">
+                                            <canvas id="gaugeThree"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row-two" style="display: grid; grid-template-columns: 100% 0%;gap: 5px; width: 100%; height: max-content">
+                                    <div class="last-hours" style="padding: 5px;display: flex;height: 100%; flex-direction: column;gap: 5px">
+                                        <video src="/static/assets/img/jellyfish.mp4" class="background-video" type="video/mp4" autoplay muted loop aria-hidden="true"></video>
+                                        
+                                        <div style="display: flex; flex-direction: row;gap: 5px; position: relative; z-index: 1;">
+                                            <div class="graph-bar" style="width:44%;flex-direction: column;height: 270px; text-align: inherit; background: linear-gradient(280deg, rgba(183, 183, 183, 0.05) 0%, rgba(255, 255, 255, 0.07) 100%);">
+                                                <p style="font-size: 11px;margin-bottom: 4px;color: rgba(255,255,255,0.6);margin-left: 7px;">Last Hours Graph Chart</p>
+                                                <div style="width: 98%; height: 90%;padding: 0px 10px;">
+                                                   <canvas id="other" style="display:block;width: 100%;height: 100%;"></canvas>
+                                                </div>
+                                            </div>
+                                            <div class="widgets" style="width: 55%;flex-direction: column;height: 100%; text-align: center;background: linear-gradient(280deg, rgba(183, 183, 183, 0.05) 0%, rgba(255, 255, 255, 0.07) 100%);align-content: center;border-radius: .4em;">
+                                                <p style="margin-bottom: 10px">LAST 24 HOURS</p>
+                                                <div class="main-widget pink" style="width: 100%; background: transparent; height: 85px; gap: 0px; justify-content: space-between;box-shadow: none;">
+                                                    <div class="count" style="width: 250px;height: 100%;max-width: 250px;justify-content: center;display: flex;flex-direction: column;padding: 25px 0px;border-right: 1px solid rgba(211, 211, 211, 0.2); margin: 0px">
+                                                       <h4 style="font-size: 11px;text-align: center; margin-bottom: 0px">News CT</h4>
+                                                        <h3 style="margin-bottom: 0px">{{ last24hours.countNews }}</h3>
+                                                    </div>
+                                                    <div class="count" style="width: 250px;height: 100%;max-width: 250px;justify-content: center;display: flex;flex-direction: column;padding: 25px 0px;border-right: 1px solid rgba(211, 211, 211, 0.2);margin: 0px">
+                                                       <h4 style="font-size: 11px;text-align: center; margin-bottom: 0px">Proccess News CT</h4>
+                                                        <h3 style="margin-bottom: 0px">{{ count_processed }}</h3>
+                                                    </div>
+                                                    <div class="count" style="width: 250px;height: 100%;max-width: 250px;justify-content: center;display: flex;flex-direction: column;padding: 25px 0px; margin: 0px">
+                                                       <h4 style="font-size: 11px;text-align: center; margin-bottom: 0px">Generated News CT</h4>
+                                                        <h3 style="margin-bottom: 0px">{{ count_newsreport }}</h3>
+                                                    </div>
+                                                </div>
+                                                <div class="main-widget pink" style="width: 400px; background: transparent; height: 85px; gap: 0px; justify-content: space-between;box-shadow: none;border-top: 1px solid rgba(255,255,255,0.2);border-radius: 0px;margin-left: 50px;">
+                                                    <div class="count" style="width: 250px;height: 100%;max-width: 250px;justify-content: center;display: flex;flex-direction: column;padding: 25px 0px;border-right: 1px solid rgba(211, 211, 211, 0.2); margin: 0px">
+                                                       <h4 style="font-size: 11px;text-align: center; margin-bottom: 0px">Pending News</h4>
+                                                        <h3 style="margin-bottom: 0px">{{ last24hours.countPending }}</h3>
+                                                    </div>
+                                                    <div class="count" style="width: 250px;height: 100%;max-width: 250px;justify-content: center;display: flex;flex-direction: column;padding: 25px 0px;margin: 0px">
+                                                       <h4 style="font-size: 11px;text-align: center; margin-bottom: 0px">Published News</h4>
+                                                        <h3 style="margin-bottom: 0px">{{ last24hours.countPublished }}</h3>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div style="position: relative; z-index: 1;width: 100%; height: 95%;display: flow-root;padding: 10px;background: linear-gradient(280deg, rgba(183, 183, 183, 0.05) 0%, rgba(255, 255, 255, 0.07) 100%);border-radius: .4em;justify-content: center;align-items: center;">
+                                            <p style="font-size: 11px;margin-top: -4px;margin-bottom: 7px;color: rgba(255,255,255,0.6);margin-left: 7px;">Monthly Line Graph</p>
+                                            <canvas id="general-view-24"></canvas>
+                                        </div>
+                                    </div>
+                                    <div class="card-graph bar-delay" style="height: 100%;display: none;align-content: center;justify-content: center;padding: 20px;flex-direction: column;text-align: center;">
+                                        <p style="font-size: 11px;margin-top: -4px;margin-bottom: 9px;color: rgba(255,255,255,0.6);margin-left: -5px;">Bar Delay</p>
+                                        <div class="progress" style="height: 100%;width: 45px;border-radius: 2.4em;align-content: end;flex-direction: column-reverse;align-self: center;">
+                                          <p style="font-size: 12px;font-weight: bolder;position: absolute;top: 62%;margin-left: 10px;">80%</p>
+                                          <div style="z-index: 2;height: 100%;margin-left: -35px;position: absolute;display: flex;flex-direction: column;gap: 25px;top: 37%;text-transform: uppercase;font-size: smaller;letter-spacing: 0.3px;color: rgba(255,255,255,0.4);">
+                                              <p style="margin: 0px">100k -</p>
+                                              <p style="margin: 0px">95k -</p>
+                                              <p style="margin: 0px">90k -</p>
+                                              <p style="margin: 0px">85k -</p>
+                                              <p style="margin: 0px">80k -</p>
+                                              <p style="margin: 0px">75k -</p>
+                                              <p style="margin: 0px">70k -</p>
+                                              <p style="margin: 0px">65k -</p>
+                                              <p style="margin: 0px">60k -</p>
+                                              <p style="margin: 0px">50k -</p>
+                                              <p style="margin: 0px">45k -</p>
+                                              <p style="margin: 0px">40k -</p>
+                                              <p style="margin: 0px">35k -</p>
+                                              <p style="margin: 0px">30k -</p>
+                                              <p style="margin: 0px">25k -</p>
+                                              <p style="margin: 0px">20k -</p>
+                                              <p style="margin: 0px">15k -</p>
+                                              <p style="margin: 0px">10k -</p>
+                                          </div>
+                                          <div class="progress-bar bg-success" role="progressbar" style="height: 60%; background: linear-gradient(0deg, rgba(144,226,215,1) 0%, rgba(48,168,184,1) 47%, rgba(65,138,115,1) 69%, rgba(242,206,153,1) 206%, rgba(251,15,25,0.4948179955575981) 700%) !important;" aria-valuenow="60%" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="coinTelegrphPanel" style="text-align: left;">
+{#                        <div class="card" style="margin-bottom: 10px;color: rgba(255,255,255, 0.75);font-weight: initial;box-shadow: 0 0px 0px 0px rgba(0, 0, 0, 0.1); width: 1050px;margin-left: 5px;">#}
+{#                          <div class="card-body">#}
+{#                            This is some text within a card body.#}
+{#                          </div>#}
+{#                        </div>#}
+                    </div>
+                    <div class="tab-pane" id="newsPanel" style="text-align: left;">
+{#                        <div class="card" style="margin-bottom: 10px;color: rgba(255,255,255, 0.75);font-weight: initial;box-shadow: 0 0px 0px 0px rgba(0, 0, 0, 0.1); width: 1050px;margin-left: 5px;">#}
+{#                          <div class="card-body">#}
+{#                            This is some text within a card body.#}
+{#                          </div>#}
+{#                        </div>#}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock content %}
+{% block javascripts %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.2.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+
+{#    Logic Panel   #}
+    <script>
+    $(document).ready(function() {
+        var nav = $('.nav-tabs-wrapper');
+        var line = $('<div />').addClass('line').appendTo(nav);
+    
+        var active = nav.find('.active');
+        var pos = 0;
+        var wid = 0;
+    
+        if (active.length) {
+            pos = active.position().left;
+            wid = active.width();
+            line.css({
+                left: pos,
+                width: wid
+            });
+        }
+    
+        nav.find('ul li a').click(function(e) {
+            e.preventDefault();
+            if (!$(this).parent().hasClass('active') && !nav.hasClass('animate')) {
+    
+                nav.addClass('animate');
+    
+                var _this = $(this);
+    
+                nav.find('ul li').removeClass('active');
+    
+                var position = _this.parent().position();
+                var width = _this.parent().width();
+    
+                if (position.left >= pos) {
+                    line.animate({
+                        width: ((position.left - pos) + width)
+                    }, 300, function() {
+                        line.animate({
+                            width: width,
+                            left: position.left
+                        }, 150, function() {
+                            nav.removeClass('animate');
+                        });
+                        _this.parent().addClass('active');
+                    });
+                } else {
+                    line.animate({
+                        left: position.left,
+                        width: ((pos - position.left) + wid)
+                    }, 300, function() {
+                        line.animate({
+                            width: width
+                        }, 150, function() {
+                            nav.removeClass('animate');
+                        });
+                        _this.parent().addClass('active');
+                    });
+                }
+    
+                pos = position.left;
+                wid = width;
+            }
+        });
+    });
+    </script>
+{#    Gauges Chart  #}
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const count_process = {{ count_process }};
+        const count_news = {{ count_news }};
+        const count_processed = {{ count_processed }};
+
+        const pieData2 = {
+            labels: ['Generated', 'Not Generated'],
+            datasets: [{
+                data: [count_process, count_news-count_process],
+                backgroundColor: ['#56f07e','#191c34'],
+                hoverBackgroundColor: ['#85f8a3','#050b34',],
+                borderColor: 'transparent',
+                borderWidth: 0,
+                cutout: '80%',
+                borderRadius:5
+            }],
+        };
+
+        const pieData3 = {
+            labels: ['Processed', 'Unprocessed'],
+            datasets: [{
+                data: [ count_processed, count_news-count_processed],
+                backgroundColor: ['#56f07e','#191c34'],
+                hoverBackgroundColor: ['#85f8a3','#050b34',],
+                borderColor: 'transparent',
+                borderWidth: 0,
+                cutout: '80%',
+                borderRadius:5
+
+            }],
+        };
+
+        const frequencyData = {
+            labels: ['Published', 'Pending'],
+            datasets: [{
+                data: [{{ count_published }}, {{ count_pending }}],
+                backgroundColor: ['#56f07e','#191c34'],
+                hoverBackgroundColor: ['#85f8a3','#050b34',],
+                borderColor: 'transparent',
+                borderWidth: 0,
+                cutout: '80%',
+                borderRadius:5,
+            }]
+        };
+
+        const percentage = (data) => {
+            return (data.datasets[0].data[1] * 100) / (data.datasets[0].data[0] + data.datasets[0].data[1]);
+        }
+
+        const updatePercentageLabels = (className, data) => {
+            const elements = document.getElementsByClassName(className);
+            for (let i = 0; i < elements.length; i++) {
+                elements[i].innerText = `${percentage(data).toFixed(2)}%`;
+            }
+        }
+        const other = {
+            labels: ['In Process', 'Generated', 'Pending', 'Published'],
+            datasets: [{
+                data: [{{ count_processed }}, {{ count_newsreport }}, {{ count_pending }}, {{ count_published }}],
+                backgroundColor: ['#025d3a', '#86f8b7', '#73EC8B', '#ACE1AF'],
+                hoverBackgroundColor:['#013422', '#539871', '#64886b', '#608f61'],
+                borderColor: 'transparent',
+                borderWidth: 0,
+                cutout: '60%',
+                borderRadius:1,
+
+            }]
+        };
+        updatePercentageLabels('sitemapchild', pieData2);
+        updatePercentageLabels('valid', pieData3);
+
+        const centerTextPlugin = {
+            id: 'centerText',
+            afterDraw: function(chart) {
+                if (!chart.config.options.plugins.centerText) return;
+                var opts = chart.config.options.plugins.centerText;
+                var meta = chart.getDatasetMeta(0);
+                var arc = meta.data[0];
+                var centerX = (chart.chartArea.left + chart.chartArea.right) / 2;
+                var centerY = (chart.chartArea.top + chart.chartArea.bottom) / 2;
+                var ctx = chart.ctx;
+                ctx.save();
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 12px Nunito';
+                ctx.fillText(opts.title || '', centerX, centerY - 8);
+                ctx.font = '300 12px Nunito';
+                ctx.fillText(opts.value || '', centerX, centerY + 10);
+                ctx.restore();
+            }
+        };
+
+        const calcPct = function(a, b) {
+            return b > 0 ? ((a * 100) / b).toFixed(2) + '%' : '0%';
+        };
+
+        const createConfig = (data, type, genre, centerOpts) => {
+            return {
+                type: 'doughnut',
+                data: data,
+                plugins: [centerTextPlugin],
+                options: {
+                    cutout: genre ? false : '70%',
+                    responsive: true,
+                    plugins: {
+                    centerText: centerOpts || false,
+                    legend: {
+                        display: (type === 'rr'),
+                        position: "right",
+                        align: "center",
+                        labels: {
+                            usePointStyle: true,
+                            color: "#fff",
+                            font: {
+                                family: "Nunito",
+                                size: 10,
+                                weight: 'normal',
+                                color: '#fff'
+                            },
+                        },
+                    },
+                        datalabels: {
+                            display: false,
+                        }
+                    },
+                    layout: {
+                        padding: {
+                            top: 0,
+                            bottom: 0,
+                            left: 0,
+                            right: 0
+                        }
+                    },
+                    maintainAspectRatio: false,
+                }
+            };
+        };
+    new Chart(document.getElementById('gaugeOne'), createConfig(pieData2, 'doughnut', 'table', {
+        title: 'Total Percentage',
+        value: calcPct(count_process, count_news)
+    }));
+    new Chart(document.getElementById('gaugeTwo'), createConfig(pieData3, 'doughnut', 'table', {
+        title: 'Total Percentage',
+        value: calcPct(count_processed, count_news)
+    }));
+    new Chart(document.getElementById('gaugeThree'), createConfig(frequencyData, 'doughnut', 'table', {
+        title: 'Total Percentage',
+        value: calcPct({{ count_published }}, {{ count_newsreport }})
+    }));
+    new Chart(document.getElementById('other'), createConfig(other, 'rr', 'table', {
+        title: 'Total Percentage',
+        value: calcPct({{ last24hours.countPublished }}, {{ last24hours.countNews }})
+    }));
+
+    Chart.defaults.plugins.legend.display = false;
+        });
+    </script>
+
+{#    Line Chart    #}
+    <script>
+    const lineDataAll = {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [
+                {
+                    label: 'Added',
+                    data: {{ monthly_added|safe }},
+                    borderColor: 'rgba(172,225,175, 1)',
+                    backgroundColor: 'rgba(172,225,175, 0.2)',
+                    tension: 0.4,
+                    fill: true,
+                },
+                {
+                    label: 'In Process',
+                    data: {{ monthly_processed|safe }},
+                    borderColor: 'rgba(134,248,183, 1)',
+                    backgroundColor: 'rgba(134,248,183, 0.2)',
+                    tension: 0.4,
+                    fill: true,
+                },
+                {
+                    label: 'Generated',
+                    data: {{ monthly_generated|safe }},
+                    borderColor: 'rgba(115,236,139, 1)',
+                    backgroundColor: 'rgba(115,236,139, 0.2)',
+                    tension: 0.4,
+                    fill: true,
+                },
+                {
+                    label: 'Published',
+                    data: {{ monthly_published|safe }},
+                    borderColor: 'rgba(2,93,58, 1)',
+                    backgroundColor: 'rgba(2,93,58, 0.3)',
+                    tension: 0.4,
+                    fill: true,
+                }
+            ],
+        };
+    const createChartLine = (data, type) => {
+        return {
+            type: type,
+            data: data,
+            options: {
+                plugins: {
+                    legend: {
+                        display: false,
+                    },
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false,
+                        },
+                        title: {
+                            display: false,
+                        },
+                        stacked: true,
+                        ticks: {
+                            autoSkip: true,
+                            beginAtZero: true,
+                            font: { size: 10 },
+                            color: '#fff',
+                        },
+                    },
+                    y: {
+                        grid: {
+                            display: true,
+                            color: 'rgba(232,234,244,0.15)',
+                            borderColor: 'transparent',
+                            borderDash: [5, 5],
+                            borderWidth: 1,
+                            lineWidth: 1,
+                        },
+                        title: {
+                            display: false,
+                        },
+                        stacked: true,
+                        ticks: {
+                            beginAtZero: false,
+                            font: { size: 8 },
+                            color: '#fff',
+                            callback: function(value) {
+                                if (value >= 1000000) {
+                                    return (value / 1000000).toFixed(1) + 'M';
+                                } else if (value >= 1000) {
+                                    return (value / 1000).toFixed(1) + 'K';
+                                }
+                                return value;
+                            },
+                        },
+                    },
+                },
+            },
+        };
+    };
+
+    new Chart(document.getElementById('general-view-24'), createChartLine(lineDataAll, 'line'));
+
+    </script>
+
+{#    Bar Chart    #}
+    <script>
+    const ctx = document.getElementById('myStackedBarChart').getContext('2d');
+    new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'],
+        datasets: [
+            {
+                label: 'Added',
+                data: {{ weekly_added|safe }},
+                backgroundColor: 'rgba(54, 162, 235, 1)',
+            },
+            {
+                label: 'Generated',
+                data: {{ weekly_generated|safe }},
+                backgroundColor: 'rgba(75, 192, 192, 1)',
+            },
+            {
+                label: 'Published',
+                data: {{ weekly_published|safe }},
+                backgroundColor: 'rgba(52, 85, 235,1)',
+            }
+        ]
+    },
+    options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false,
+            },
+        },
+        scales: {
+            x: {
+                stacked: true,
+                grid: {
+                    display: true,
+                    color: 'rgba(255,255,255,0.1)',
+                    lineWidth: 1,
+                },
+                ticks: {
+                    color: 'rgba(255, 255, 255, 0.8)',
+                    stepSize: 4,
+                },
+            },
+            y: {
+                stacked: true,
+                grid: {
+                    display: true,
+                    color: 'rgba(255,255,255,0.1)',
+                    lineWidth: 1,
+                },
+                ticks: {
+                    color: 'rgba(255, 255, 255, 0.8)',
+                    stepSize: 3,
+                }
+            }
+        }
+        }
+    });
+    </script>
+    <script>
+    var publishedDates = {{ published_dates_json|safe }};
+    var publishedDaysSet = {};
+    publishedDates.forEach(function(entry) {
+        var day = parseInt(entry.date.split('-')[2], 10);
+        publishedDaysSet[day] = entry.count;
+    });
+
+    function getOrdinalSuffix(d) {
+        if (d > 3 && d < 21) return 'th';
+        switch (d % 10) {
+            case 1: return 'st';
+            case 2: return 'nd';
+            case 3: return 'rd';
+            default: return 'th';
+        }
+    }
+
+    function updateCalendar() {
+        var currentDate = new Date();
+        var currentMonth = currentDate.getMonth();
+        var currentYear = currentDate.getFullYear();
+        var currentDayOfMonth = currentDate.getDate();
+
+        var months = document.querySelectorAll('.months a');
+        months.forEach(function(month, index) {
+            if (index === currentMonth) {
+                month.classList.add('selected');
+            } else {
+                month.classList.remove('selected');
+            }
+        });
+
+        var daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        var dayName = daysOfWeek[currentDate.getDay()];
+        var dayOfMonth = currentDate.getDate();
+        var monthName = months[currentMonth].innerText;
+        document.getElementById('current-day').innerText = dayName;
+        document.getElementById('current-date').innerText = monthName + ' ' + dayOfMonth + getOrdinalSuffix(dayOfMonth);
+
+        updateDays(currentMonth, currentYear, currentDayOfMonth);
+    }
+
+    function updateDays(month, year, currentDay) {
+        var daysList = document.getElementById('days-list');
+        daysList.innerHTML = '';
+
+        var daysInMonth = new Date(year, month + 1, 0).getDate();
+        var firstDay = new Date(year, month, 1).getDay();
+
+        for (var i = 0; i < firstDay; i++) {
+            var blankDay = document.createElement('li');
+            blankDay.style.width = 'calc(100% / 7)';
+            daysList.appendChild(blankDay);
+        }
+
+        for (var i = 1; i <= daysInMonth; i++) {
+            var day = document.createElement('li');
+            day.style.width = 'calc(100% / 7)';
+            day.style.textAlign = 'center';
+            var dayLink = document.createElement('a');
+            dayLink.href = 'javascript:void(0)';
+            dayLink.title = i;
+            dayLink.innerText = i;
+            if (i === currentDay) {
+                dayLink.classList.add('selected');
+            }
+            if (publishedDaysSet[i]) {
+                dayLink.classList.add('has-published');
+                dayLink.title = i + ' (' + publishedDaysSet[i] + ' published)';
+            }
+
+            day.appendChild(dayLink);
+            daysList.appendChild(day);
+        }
+    }
+
+    updateCalendar();
+</script>
+
+
+{% endblock javascripts %}

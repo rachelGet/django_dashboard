@@ -1,0 +1,110 @@
+{% extends "layouts/base.html" %}
+{% block title %} News Table {% endblock %}
+
+<!-- Specific Page CSS goes HERE  -->
+{% block stylesheets %}
+{% endblock stylesheets %}
+
+{% block content %}
+    <div class="content">
+        <div style="display: grid;grid-template-columns: 30% 53% 17% ;position: relative;width: 100%;">
+            <div>
+                <div class="header-page">
+                    <h1 style="font-size: 25px">Problem Reports</h1>
+                    <button onclick="submitReports()" class="btn btn-default btn-round animation-on-hover" style="height: 35px; padding: 0px 45px; margin-bottom: 35px; margin-top: 35px;">Submit</button>
+                </div>
+                <div style="width: 100%; height: auto; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px;">
+                    {% for report in reports %}
+                        {% if report.status == 'pending' %}
+                            <div class="card card-reports">
+                                <div>
+                                    <h1 style="font-size: 20px;">{{ report.title }}</h1> <!-- Título -->
+                                    <div class="form-check">
+                                        <label class="form-check-label">
+                                            <input class="form-check-input" type="checkbox" value="{{ report.id }}" name="reports"/>
+                                            <span class="form-check-sign">
+                                                <span class="check"></span>
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+                               <br> <p style="font-size: 15px;">Date: {{ report.reported_at }}</p> <!-- Fecha reportada -->
+                                <p style="font-size: 15px;">Page: {{ report.page_at }}</p> <!-- Página -->
+                                <p style="font-size: 15px;">Status: {{ report.status }}</p> <!-- Estado -->
+                                <p style="font-weight: bold; font-size: 15px">Description</p>
+                                <div class="card-content" style="background-color: rgba(0, 10, 60, 0.2);"> <!-- Cambia el color aquí -->
+                                    <p style="font-size: 14px; text-shadow: 1px 1px 3px rgba(0, 1, 78, 0.68); ">{{ report.description }}</p> <!-- Descripción -->
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+            </div>
+            <div style="display: inline; height: auto; width: 100%; padding: 0px 15px ;">
+                <h1 style="font-size: 25px; font-weight:400; margin: 35px 15px">Inserted News &nbsp;&nbsp;&nbsp;   &nbsp;&nbsp;&nbsp; ...............................................................................................</h1>
+                <div style="display: flex; width: 100%; padding: 0px 30px 0px 10px">
+                    <space>
+                    <div class="notification-card">
+                        <div><img class="avatar" src="/static/assets/img/avatar_bot.png" style="border-radius: 50%;width: 50px; height: 50px;">&nbsp;&nbsp;&nbsp;
+                        <div style="display: flex;">
+                            <p style="font-size: 16px;margin: 10px; width: 200px;"><strong style="text-shadow: 1px 1px 3px rgba(1, 0, 0, 0.3);">BotAgentGenerator</strong></p>
+                            <p style="margin: 10px; width: 150px;">Page: table_news</p>
+                            <p style="margin: 10px; width: 250px;">Date: 2024/08/18&nbsp;&nbsp;&nbsp;02:24:45 esp</p>
+                        </div>
+                        </div>
+                        <p style="font-size: 15px;" >Title For the new entry in the database new processed of the agent</p>
+                        <p>Title For the new entry in the database new processed of the agent to the wordpress page truncate...</p>
+                        &nbsp;&nbsp;&nbsp; <i class="tim-icons icon-alert-circle-exc"></i>
+                    </div>
+                    </space>
+                </div>
+            </div>
+                <div class="historial-solved-reports">
+                  <p style="margin: 1px; text-align: center; font-size: 26px; font-weight: unset;">Solved:</p>
+                  {% for report in reports %}
+                    {% if report.status == 'solved' %}
+                      <div class="card-reports" style="border-radius: 9%; text-shadow: 1px 1px 3px rgba(0, 1, 78, 0.68); width: 98%; height: 50px; padding: 15px 25px; position: relative; margin-bottom: 10px;">
+                        <div style="position: absolute; left: 0; top: 0; width: 12px; height: 80%; background: radial-gradient(circle at 50% -20.71%, #d1fff8 0, #befff6 10%, #a7fff4 20%, #8dfff3 30%, #6cfbf2 40%, #3cf2f2 50%, #00e8f3 60%, #00dff5 70%, #00d6f9 80%, #00cefd 90%, #00c6ff 100%);
+                 border-radius: 20px;"></div>
+                        <div style="margin-left: 5px; ">
+                          <h1 style="font-size: 15px; margin: 0;text-align: left; ">{{ report.title }}</h1><br>
+
+                          <p style="margin: 5px 0 0 0;">{{ report.description }}</p>
+                        </div>
+                      </div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+
+        </div>
+    </div>
+{% endblock content %}
+
+{% block javascripts %}
+    <script>
+    function submitReports() {
+        const formData = new FormData();
+        const checkboxes = document.querySelectorAll('input[name="reports"]:checked');
+
+        checkboxes.forEach((checkbox) => {
+            formData.append('reports', checkbox.value);
+        });
+
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+        fetch("{% url 'report_error:report_list' %}", {
+            method: 'POST',
+            body: formData,
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+    </script>
+{% endblock javascripts %}

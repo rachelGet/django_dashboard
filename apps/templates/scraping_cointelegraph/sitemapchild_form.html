@@ -1,0 +1,615 @@
+{% extends "layouts/base.html" %}
+{% block title %} News Table {% endblock %}
+{% load custom_filters %}
+
+<!-- Specific Page CSS goes HERE  -->
+{% block stylesheets %}
+{% endblock stylesheets %}
+
+{% block content %}
+    <div class="content">
+{#    Instructions Alert #}
+        <div class="alert alert-success" role="alert" style="margin-bottom: 45px">
+        In the Sitemap Child View, you can view all available records and detailed information for a specific record in the database. Note that while you can see the details, editing any fields is not possible from this view. Users can search for specific records using the search bar and filter records by a specific date and time (year, month, day, and hour).
+        </div>
+        <h1>SitemapChild Table</h1>
+{#        Menu div      #}
+        <div class="menu-content" style="margin-bottom: 50px">
+            <div class="card" style="display: flex; width: 100%; height: 110px; margin-bottom: 20px; padding: 15px 20px; flex-direction: row !important;">
+                <div style="height: 100%; padding: 10px 20px;width: 200%;">
+                      <p style="margin:0px;margin-bottom:15px;">Hide Columns</p>
+                      <div style="display: flex; flex-direction: row; gap:25px; padding: 0px">
+                        <div class="form-check">
+                            <label class="form-check-label">
+                                <input class="form-check-input" type="checkbox" value="sitemap_id">
+                                    Sitemap Id
+                                <span class="form-check-sign">
+                                    <span class="check"></span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <label class="form-check-label">
+                                <input class="form-check-input" type="checkbox" value="url" >
+                                Url
+                                <span class="form-check-sign">
+                                    <span class="check"></span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <label class="form-check-label">
+                                <input class="form-check-input" type="checkbox" value="updatedat">
+                                Updated_at
+                                <span class="form-check-sign">
+                                    <span class="check"></span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <label class="form-check-label">
+                                <input class="form-check-input" type="checkbox" value="isprocessed">
+                                Is Processed
+                                <span class="form-check-sign">
+                                    <span class="check"></span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <label class="form-check-label">
+                                <input class="form-check-input" type="checkbox" value="priority">
+                                Priority
+                                <span class="form-check-sign">
+                                    <span class="check"></span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <label class="form-check-label">
+                                <input class="form-check-input" type="checkbox" value="updatefreq">
+                                Update Frequency
+                                <span class="form-check-sign">
+                                    <span class="check"></span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <label class="form-check-label">
+                                <input class="form-check-input" type="checkbox" value="isvalid">
+                                Is Valid
+                                <span class="form-check-sign">
+                                    <span class="check"></span>
+                                </span>
+                            </label>
+                        </div>
+                      </div>
+                    </div>
+                <div class="info-section" style="display: flex; gap: 50px; align-items: center;font-size: 30px; font-weight: lighter;margin-left: 45px;margin-right: 25px;border-left: 1px solid rgba(255,255,255,0.2); padding: 15px 0px 0px 51px;width: inherit;">
+                  <div class="count-section validated" style="width: 100%;height: 100%;">
+                    <p style="font-weight: normal; font-size: 11.5px;text-align: center;letter-spacing: 0.5px;margin-bottom: 0px; color: rgba(255,255,255,0.55)">Validated</p>
+                    <h2 class="gradient-text">{{ new_generated|format_k }}</h2>
+                  </div>
+                  <div class="count-section processed" style="width: 100%;height: 100%;">
+                    <p style="font-weight: normal; font-size: 11.5px;text-align: center;letter-spacing: 0.5px;margin-bottom: 0px; color: rgba(255,255,255,0.55)">Processed</p>
+                    <h2 class="gradient-text">{{ not_in_process|format_k }}</h2>
+                  </div>
+                  <div class="count-section total-count" style="width: 100%;height: 100%;">
+                    <p style="font-weight: normal; font-size: 11.5px;text-align: center;letter-spacing: 0.5px;margin-bottom: 0px; color: rgba(255,255,255,0.55)">Total Count</p>
+                    <h2 class="gradient-text">{{ form_count|format_k }}</h2>
+                  </div>
+                </div>        
+            </div>
+            <div class="menu-content-row1">
+                <div style="margin-right: 25px">
+                    <p style="margin-bottom: 25px">Search Bar</p>
+                <div class="form" id="searchForm">
+                  <select id="column" name="column" class="btn btn-simple btn-github">
+                  <option value="url">url</option>
+                  <option value="sitemap_id">S_id</option>
+                  <option value="updatefreq">frequency</option>
+                  </select>
+                  <input list="browsers" name="browser" id="search" placeholder="Search any ..." class="form-control form-input">
+                  <datalist id="browsers">
+                  </datalist>
+                  <input type="submit" value="submit" id="submitBar" class="btn btn-simple btn-github">
+                </div>
+                </div>
+                <fieldset class="boolean-fields">
+                  <legend style="font-weight: 300;color: rgba(255, 255, 255, 0.8);margin-bottom: 25px;font-size: 0.875rem;margin-top: 0px;">Bolean options:</legend>
+                  <div style="margin: 0px; display: flex; position: relative;gap: 45px; ">
+                    <div class="form-check form-check-radio" style="display: grid;">
+                      <label class="form-check-label">
+                        <input type="radio" id="isprocessed" name="drone" value="none" class="form-check-input"  onclick="toggleRadioState(this)" />
+                        <label class="form-check-sign" for="isprocessed">Is Processed</label>
+                      </label>
+                    </div>
+                   <div class="form-check form-check-radio" style="display: grid;">
+                      <label class="form-check-label">
+                        <input type="radio" id="isvalid" name="drone" value="none" class="form-check-input"  onclick="toggleRadioState(this)" />
+                        <label class="form-check-sign" for="isvalid">Is Valid</label>
+                      </label>
+                    </div>
+                    </div>
+                </fieldset>
+                <div style="width: 100%;margin-left: -80px;height: inherit;">
+                    <p style="margin-bottom: 10px">Ranges Input</p><buttom class="btn btn-round" style="padding: 2px 14px;font-size: 10px;color: rgba(255,255,255,0.85);margin: 0px;position: absolute;right: 85px;top: 395px;font-weight: 400;text-transform: uppercase;line-height: 1.4;background: linear-gradient(60deg, rgba(154, 154, 196, 0.29) 0%, rgba(68, 80, 145, 0.27) 100%);">Submit</buttom>
+                    <div class="values">
+                        <span id="range1" style="font-size: 10px">
+                            {{ start_date }}
+                        </span>
+                        <span> ∙ </span>
+                        <span id="range2" style="font-size: 10px">
+                            {{ end_date }}
+                        </span>
+                    </div>
+                    <div class="container-range">
+                        <div class="slider-track"></div>
+                        <input type="range" min="0" max="0" value="0" id="slider-1" oninput="slideOne()">
+                        <input type="range" min="0" max="0" value="0" id="slider-2" oninput="slideTwo()">
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-default btn-round animation-on-hover" style="margin-left: 92%; padding: 5px 40px; margin-top: -577px;"  onclick="resetForm()">Reset</button>
+
+{#       Table Card     #}
+        <div class="card card-tasks" style="height: 750px">
+            <div class="card-body" style="height: 750px">
+                <div class="table-full-width table-responsive">
+                    <table class="table tablesorter" id="tableTable">
+                        <colgroup>
+                           <col span="1" id="sitemap_id" style="width: fit-content !important;">
+                           <col span="1" id="url" style="width: fit-content !important;">
+                           <col span="1" id="updatedat" style="width: fit-content !important;">
+                           <col span="1" id="isprocessed" style="width: fit-content !important;">
+                           <col span="1" id="priority" style="width: fit-content !important;">
+                           <col span="1" id="updatefreq" style="width: fit-content !important;">
+                           <col span="1" id="isvalid" style="width: fit-content !important;">
+                           <col span="1" id="detail" style="width: fit-content !important;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th id="sitemap_id" style="width: fit-content">Sitemap ID</th>
+                                <th id="url">Url</th>
+                                <th id="updatedat">Updated_at</th>
+                                <th id="isprocessed">IsProcessed</th>
+                                <th id="priority">Priority</th>
+                                <th id="updatefreq">Update Frequency</th>
+                                <th id="isvalid">Is Valid</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sitemap in form %}
+                            <tr>
+                                <td>{{ sitemap.url_hash }}</td>
+                                <td class="url" title={{ sitemap.url }}><button class="btn btn-secondary btn-link" onclick="myFunction(this.parentNode)"><i class="tim-icons icon-link-72" style="font-size: 1em;"></i></button></td>
+                                <td>{{ sitemap.updatedat }}</td>
+                                <td>
+                                    {% if sitemap.isprocessed %}
+                                        <i class="fa fa-check-circle" style="color: #82fa84;"></i> <!-- Icon for True -->
+                                    {% else %}
+                                        <i class="fa fa-times-circle" style="color: #ff3d4d;"></i> <!-- Icon for False -->
+                                    {% endif %}
+                                </td>
+                                <td>{{ sitemap.priority }}</td>
+                                <td>{{ sitemap.updatefreq }}</td>
+                                <td>
+                                    {% if sitemap.isvalid %}
+                                        <i class="fa fa-check-circle" style="color: #82fa84;"></i> <!-- Icon for True -->
+                                    {% else %}
+                                        <i class="fa fa-times-circle" style="color: #ff3d4d;"></i> <!-- Icon for False -->
+                                    {% endif %}
+                                </td>
+                                <td title={{ sitemap.url }}>
+                                    <button class="btn btn-secondary btn-link" onclick="displayResponse(this.parentNode)" style="padding: 0px 0px; margin: 10px;"> <i class="tim-icons icon-simple-add" style="font-size: 0.8em;"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="10">No news available.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+{#       Carusel < ... 766 pages ... >#}
+        <nav aria-label="Page navigation example">
+            <div class="pagination justify-content-center" style="width: 100%; display: flex; align-items: center; flex-direction: row; justify-content: center">
+                {% if form.has_previous %}
+                    <li class="pagination:arrow page-item"><a href="?page=1"><i class="tim-icons icon-double-left"></i></a></li>
+                    <li class="pagination:arrow page-item"><a href="?page={{ form.previous_page_number }}"> <i class="tim-icons icon-minimal-left"></i></a></li>
+                {% endif %}
+                <div class="pagination:number pagination:active">{{ form.number }}</div>
+                {% if form.has_next %}
+                    <div class="pagination:number">{{ form.paginator.num_pages }}</div>
+                    <li class="pagination:arrow page-item"><a href="?page={{ form.next_page_number }}"><i class="tim-icons icon-minimal-right"></i></a></li>
+                    <li class="pagination:arrow page-item"><a href="?page={{ form.paginator.num_pages }}"><i class="tim-icons icon-double-right"></i></a></li>
+                {% endif %}
+            </div>
+        </nav>
+{#       Detail PopUp#}
+        <div id="infoModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div id="modal-body">
+                    <!-- The AJAX response will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+
+{% endblock content %}
+
+{% block javascripts %}
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+{#    Ascendiente y Descenndiente function#}
+    <script>
+    function sortTable(column, order) {
+        const table = document.getElementById('myTable');
+        const rowsArray = Array.from(table.rows);
+
+        rowsArray.sort((rowA, rowB) => {
+            const cellA = rowA.querySelector(`td:nth-child(${column})`).innerText.toLowerCase();
+            const cellB = rowB.querySelector(`td:nth-child(${column})`).innerText.toLowerCase();
+
+            if (order === 'asc') {
+                return cellA > cellB ? 1 : -1;
+            } else {
+                return cellA < cellB ? 1 : -1;
+            }
+        });
+
+        // Re-append the sorted rows to the table
+        rowsArray.forEach(row => table.appendChild(row));
+    }
+
+    // Event listeners for table headers
+    document.querySelectorAll('th').forEach((header, index) => {
+        header.addEventListener('click', function () {
+            let order = this.getAttribute('data-order');
+            let text = this.innerHTML;
+            text = text.slice(0, -1);
+
+            if (order === 'desc') {
+                sortTable(index + 1, 'asc'); // Sorting in ascending order
+                this.setAttribute('data-order', 'asc');
+                text += '  &#9660'; // Down arrow
+            } else {
+                sortTable(index + 1, 'desc'); // Sorting in descending order
+                this.setAttribute('data-order', 'desc');
+                text += '  &#9650'; // Up arrow
+            }
+
+            // Remove sort indicators from other columns
+            document.querySelectorAll('th').forEach(th => {
+                if (th !== this) {
+                    th.innerHTML = th.innerHTML.replace(' &#9650', '').replace(' &#9660', '');
+                    th.setAttribute('data-order', 'desc');
+                }
+            });
+
+            this.innerHTML = text;
+        });
+    });
+    </script>
+{#    Copy Clipboard func   #}
+    <script>
+        function myFunction(element) {
+        var url = element.title;
+        navigator.clipboard.writeText(url).then(() => {
+          Swal.fire({
+              position: "t",
+              icon: "success",
+              title: "copy in clipboard",
+              showConfirmButton: false,
+              timer: 1500
+            });
+        }).catch((error) => {
+          console.error("Error copying URL: ", error);
+        });
+
+        }
+        function resetForm(){
+            window.location.reload(true);
+        }
+    </script>
+{#   Details Function    #}
+    <script>
+        function showPopup(url) {
+            var newsId =url.replaceAll("https://cointelegraph.com/news/", "")
+            $.ajax({
+                url: '/scraping/sitemapchild/search_related_records/' + encodeURIComponent(newsId) + '/',
+                method: 'GET',
+                success: function(data) {
+                    $('#modal-body').append(data);
+                    $('#infoModal').show();
+                },
+                error: function(error) {
+                    alert("There was an error fetching the related records:", error);
+                }
+            });
+        }
+
+        $(document).on('click', '.close', function() {
+            $('#infoModal').hide();
+        });
+        $(window).on('click', function(event) {
+            if (event.target === document.getElementById('infoModal')) {
+                $('#infoModal').hide();
+            }
+        });
+
+        function displayResponse(parentNode) {
+            var id = parentNode.title
+            showPopup(id)
+        }
+    </script>
+{#   Form Searcher   #}
+    <script>
+    $(document).ready(function() {
+        $('#column').change(function() {
+            var selectedColumnId = $(this).val();
+            var datalist = $('#browsers');
+            datalist.empty();
+
+            var columnIndex = $('#tableTable thead th').filter(function() {
+                return $(this).attr('id') === selectedColumnId;
+            }).index();
+
+            if (columnIndex === -1) {
+                console.error("Column not found");
+                return;
+            }
+
+            var values = new Set();
+            $('#tableTable tbody tr').each(function() {
+                var cellValue;
+
+                if (selectedColumnId === 'id' || selectedColumnId === 'url') {
+                    cellValue = $(this).find('td').eq(columnIndex).attr('title') || 'not found';
+                } else {
+                    cellValue = $(this).find('td').eq(columnIndex).text().trim();
+                }
+                values.add(cellValue);
+            });
+
+            values.forEach(function(value) {
+                datalist.append('<option value="' + value + '">');
+            });
+        });
+
+        $('#submitBar').click(function(event) {
+            event.preventDefault();
+            var selectedColumnId = $('#column').val();
+            const text = selectedColumnId === 'url' ? 'https://cointelegraph.com/news/' : selectedColumnId  === 'updatedat' ? 'https://cointelegraph.com/sitemap/' : undefined;
+            var searchValue = (selectedColumnId === 'url'|| selectedColumnId ==='updatedat') ? $('#search').val().trim().replace(text, "") : $('#search').val().trim();
+            alert(searchValue)
+            $.ajax({
+                url: '/scraping/sitemapchild/search/' + selectedColumnId + '/' + encodeURIComponent(searchValue) + '/',
+                method: 'GET',
+                success: function(data) {
+                    var $tbody = $('#tableTable tbody');
+                    $tbody.empty();
+
+                    if (data.length > 0) {
+                        data.forEach(function(record) {
+                            var row = $('<tr>');
+                            Object.keys(record).forEach(function(key) {
+                                var value = record[key];
+                                if (key === 'url') {
+                                    const class_button ='btn-link';
+                                    const icon_name = 'icon-link-72';
+                                    row.append(`<td class="${key}" title="${value}">
+                                                    <button class="btn btn-secondary ${class_button}" onclick="myFunction(this.parentNode)" style="padding: 5px 5px;">
+                                                        <i class="tim-icons ${icon_name}" style="font-size: 0.8em;"></i>
+                                                    </button>
+                                                  </td>`); }
+
+                                else if (['isprocessed', 'isvalid'].includes(key))  {
+                                    const icon = value ? '<i class="fa fa-check-circle" style="color: #82fa84;"></i>' : '<i class="fa fa-times-circle" style="color: #ff3d4d"></i>';
+                                    row.append(`<td>${icon}</td>`); }
+
+                                else {
+                                    row.append(`<td>${value}</td>`);
+                                }
+                            });
+
+                            row.append(`<td title="${record.url}">
+                                          <button class="btn btn-secondary btn-link" onclick="displayResponse(this.parentNode)" style="padding: 0px 0px;">
+                                              <i class="tim-icons icon-simple-add" style="font-size: 0.8em;"></i>
+                                          </button>
+                                        </td>`);
+
+                            $tbody.append(row);
+                        });
+                    } else {
+                        $tbody.append('<tr colspan="100%">No records found</tr>');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error fetching records:', status, error, xhr);
+                }
+            });
+        });
+    });
+    </script>
+{#   Hide Columns    #}
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        function updateColumnVisibility() {
+            document.querySelectorAll('.form-check-input').forEach(checkbox => {
+                const columnId = checkbox.value;
+                const isChecked = checkbox.checked;
+                const col = document.querySelector(`col#${columnId}`);
+                const header = document.querySelector(`th#${columnId}`);
+                const cells = document.querySelectorAll(`#tableTable td:nth-child(${Array.from(document.querySelectorAll('#tableTable th')).findIndex(th => th.id === columnId) + 1})`);
+                if (col) col.style.display = isChecked ? 'none' : ''; // Invertido: Visible si marcado
+                if (header) header.style.display = isChecked ? 'none' : ''; // Invertido: Visible si marcado
+                cells.forEach(cell => cell.style.display = isChecked ? 'none' : ''); // Invertido: Visible si marcado
+            });
+        }
+
+        // Inicializa la visibilidad de las columnas
+        updateColumnVisibility();
+
+        // Agrega listeners para los cambios en los checkboxes
+        document.querySelectorAll('.form-check-input').forEach(checkbox => {
+            checkbox.addEventListener('change', updateColumnVisibility);
+        });
+    });
+    </script>
+{#    Radio Toggle #}
+    <script>
+    function toggleRadioState(radio) {
+        if (radio.value.includes('none')) {
+            radio.value = 'true';
+            updateRadioColor(radio, 'var(--green)');
+            setTableValue(radio.id, 'True');
+        } else if (radio.value.includes('true')) {
+            radio.value = 'false';
+            updateRadioColor(radio, 'var(--red)');
+            setTableValue(radio.id, 'False');
+        } else if (radio.value.includes('false')) {
+            radio.value = 'none';
+            radio.checked = false;
+            window.location.reload(true);
+        }
+    }
+    
+    function setTableValue(selectedColumnId, searchValue) {
+        $.ajax({
+            url: '/scraping/sitemapchild/search/' + selectedColumnId + '/' + encodeURIComponent(searchValue) + '/',
+            method: 'GET',
+            success: function(data) {
+                var $tbody = $('#tableTable tbody');
+                $tbody.empty();
+                const nav = document.querySelector("nav[aria-label='Page navigation example']");
+                nav.innerHTML = '';
+    
+                // Si hay resultados
+                if (data.form.length > 0) {
+                    data.form.forEach(function(record) {
+                        var row = $('<tr>');
+                        const icon_processed = record.isprocessed ? 
+                            '<i class="fa fa-check-circle" style="color: #82fa84;"></i>' : 
+                            '<i class="fa fa-times-circle" style="color: #ff3d4d"></i>';
+                        const icon_isvalid = record.isvalid ? 
+                            '<i class="fa fa-check-circle" style="color: #82fa84;"></i>' : 
+                            '<i class="fa fa-times-circle" style="color: #ff3d4d"></i>';
+                        
+                        row.append(`
+                            <td>${record.url_hash}</td>
+                            <td class="url" title="${record.url}">
+                                <button class="btn btn-secondary btn-link" onclick="myFunction(this.parentNode)" style="padding: 5px 5px;">
+                                    <i class="tim-icons icon-link-72" style="font-size: 0.8em;"></i>
+                                </button>
+                            </td>
+                            <td>${record.updatedat}</td>
+                            <td>${icon_processed}</td>
+                            <td>${record.priority}</td>
+                            <td>${record.updatefreq}</td>
+                            <td>${icon_isvalid}</td>
+                            <td title="${record.url}">
+                                <button class="btn btn-secondary btn-link" onclick="displayResponse(this.parentNode)" style="padding: 0px 0px;">
+                                    <i class="tim-icons icon-simple-add" style="font-size: 0.8em;"></i>
+                                </button>
+                            </td>
+                        `);
+                        $tbody.append(row);
+                    });
+    
+                    // Actualizar paginación
+                    nav.innerHTML = `
+                        <ul class="pagination justify-content-center" style="width: 100%; display: flex; align-items: center; flex-direction: row; justify-content: center">
+                            <li class="page-item"><a href="?page=1" class="page-link"><i class="tim-icons icon-double-left"></i></a></li>
+                            <li class="page-item"><a href="?page=${data.previous_page_number}" class="page-link"><i class="tim-icons icon-minimal-left"></i></a></li>
+                            <li class="page-item active"><span class="page-link">${data.current_page}</span></li>
+                            <li class="page-item"><span class="page-link">${data.num_pages}</span></li>
+                            <li class="page-item"><a href="?page=${data.next_page_number}" class="page-link"><i class="tim-icons icon-minimal-right"></i></a></li>
+                            <li class="page-item"><a href="?page=${data.num_pages}" class="page-link"><i class="tim-icons icon-double-right"></i></a></li>
+                        </ul>
+                    `;
+                } else {
+                    $tbody.append('<tr><td colspan="100%">No records found</td></tr>');
+                }
+    
+                // Actualizar el número total de registros
+                const countDiv = document.querySelector('.count-section.total-count .gradient-text');
+                if (countDiv) {
+                    countDiv.textContent = data.count;
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error fetching records:', status, error, xhr);
+            }
+        });
+    }
+    function updateRadioColor(radio, color) {
+        const formCheckSign = radio.nextElementSibling;
+        formCheckSign.style.setProperty('--radio-color', color);
+    }
+    </script>
+{#    Ranges Logic  #}
+    <script>
+        window.onload = function(){
+            let startDate = new Date("{{ start_date }}"); 
+            let endDate = new Date("{{ end_date }}");
+            let totalDays = Math.floor((endDate - startDate) / (1000 * 60 * 60 * 24));
+            let sliderOne = document.getElementById("slider-1");
+            let sliderTwo = document.getElementById("slider-2");
+            sliderOne.setAttribute("max", totalDays);
+            sliderTwo.setAttribute("max", totalDays);
+            sliderOne.value = 0;
+            sliderTwo.value = totalDays; 
+        
+            let displayValOne = document.getElementById("range1");
+            let displayValTwo = document.getElementById("range2");
+            displayValOne.textContent = calculateDate(sliderOne.value, "{{ start_date }}");
+            displayValTwo.textContent = calculateDate(sliderTwo.value, "{{ start_date }}");
+            fillColor(); 
+        }
+        
+        let sliderOne = document.getElementById("slider-1");
+        let sliderTwo = document.getElementById("slider-2");
+        let displayValOne = document.getElementById("range1");
+        let displayValTwo = document.getElementById("range2");
+        let minGap = 0;
+        let sliderTrack = document.querySelector(".slider-track");
+        
+        function slideOne(){
+            if(parseInt(sliderTwo.value) - parseInt(sliderOne.value) <= minGap){
+                sliderOne.value = parseInt(sliderTwo.value) - minGap;
+            }
+            displayValOne.textContent = calculateDate(sliderOne.value, "{{ start_date }}");
+            fillColor();
+        }
+        
+        function slideTwo(){
+            if(parseInt(sliderTwo.value) - parseInt(sliderOne.value) <= minGap){
+                sliderTwo.value = parseInt(sliderOne.value) + minGap;
+            }
+            displayValTwo.textContent = calculateDate(sliderTwo.value, "{{ start_date }}");
+            fillColor();
+        }
+        
+        function fillColor(){
+            let percent1 = (sliderOne.value / sliderTwo.max) * 100;
+            let percent2 = (sliderTwo.value / sliderTwo.max) * 100;
+            sliderTrack.style.background = `linear-gradient(to right, #dadae5 ${percent1}% , #3264fe ${percent1}% , #3264fe ${percent2}%, #dadae5 ${percent2}%)`;
+        }
+        
+        function calculateDate(days, startDate) {
+            let date = new Date(startDate);
+            date.setDate(date.getDate() + parseInt(days));
+            return date.toISOString().split('T')[0];
+        }
+
+    </script>
+{% endblock javascripts %}

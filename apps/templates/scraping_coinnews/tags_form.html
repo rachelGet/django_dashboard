@@ -1,0 +1,48 @@
+{% load humanize %}
+<div id="myModal" class="modal" style="display: block; ">
+    <div class="modal-content" style="background: #29303e54;backdrop-filter: blur(10px);">
+        <span class="close">&times;</span>
+          <div style="display: flex; margin-bottom: 30px; flex-direction: column">
+              <div>
+                  <h2 style="display: inline-block">Tags Table</h2><p style="display:inline-block;">{{ length }}</p>
+              </div>
+              <div class="card card-tasks" style="height: 550px; margin-top: 50px; background: #1e1f26">
+                  <div class="card-body" style="height: 550px">
+                      <div class="table-full-width table-responsive">
+                        <table class="table tablesorter">
+                            <colgroup>
+                               <col span="1" id="label">
+                               <col span="1" id="amount">
+                               <col span="1" id="percentage">
+                            </colgroup>
+                            <thead>
+                            <tr>
+                                <th id="label">Label</th>
+                                <th id="amount">Amount</th>
+                                <th id="percentage">Percentage</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for tag in form %}
+                            <tr>
+                                <td>{{ tag.label }}</td>
+                                <td>{{ tag.amount|intcomma }}</td>
+                                <td><div class="progress"  style="height: 13px">
+                                    <div class="progress-bar animation-progress" role="progressbar" aria-valuenow="{{ tag.percentage }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ tag.percentage }}%;">
+                                        <span class="progress-value">{{ tag.percentage }}%</span>
+                                    </div>
+                                </div></td>
+                            </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                      </div>
+                  </div>
+
+              </div>
+          </div>
+    </div>
+</div>
+
+
+

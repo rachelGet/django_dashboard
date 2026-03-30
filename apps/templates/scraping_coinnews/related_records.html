@@ -1,0 +1,93 @@
+<div id="myModal" class="modal" style="display: block; ">
+    <div class="modal-content" title="d7c03053c63bb44df6a4e8faca3f3fc67bc00da7a31a13b57db3f88e6544d965">
+        <span class="close">&times;</span>
+        <form id="contactForm">
+          {% if message %}
+              <div class="alert alert-warning" role="alert">
+                {{ message }}
+              </div>
+          {% else %}
+              <div style="display: grid; grid-template-columns: auto auto; gap: 35px; align-items: start; margin-bottom: 30px">
+
+                  <div>
+                      <h2>Details</h2>
+                      <p><b>News ID:</b> {{ primary_news.id }}<br><b>URL:</b> {{ primary_news.url }}</p>
+                  </div>
+                  <div>
+                      <h3 style="margin-bottom: 0; font-size: 16px !important; font-weight: bolder">Publish date</h3>
+                      <p>{{ primary_news.post.publish_date }}</p>
+                  </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: auto auto; gap: 180px; align-items: start; margin-bottom: 30px">
+                <div>
+                  <div style="margin-bottom: 25px">
+                    <h3 style="margin-bottom:0; font-size: 17px !important;"  >Title</h3><p>{{ primary_news.post.title }}</p>
+                  </div>
+                  <div style="margin-bottom: 25px">
+                    <h3 style="margin-bottom:0; font-size: 17px !important; " >Author</h3>
+                    <p>{{ primary_news.post.author }}</p>
+                  </div>
+                  <div  style="margin-bottom: 25px" >
+                    <h3  style="margin-bottom:10px; font-size: 17px !important; "  >Content</h3>
+                    <p>{{ primary_news.post.content }}</p>
+                  </div>
+                  <div style="margin-bottom: 25px"  >
+                    <h3 style="margin-bottom:10px; font-size: 17px !important; "  >Tags</h3>
+                    <p>{{ primary_news.post.tags|join:", "  }}</p>
+                  </div>
+                  <div style="margin-bottom: 25px" >
+                    <h3 style="margin-bottom:0; font-size: 17px !important; "  >Updated at</h3>
+                    <p>{{ primary_news.updated_at }}</p>
+                  </div>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+
+                  <div style="margin-bottom: 25px">
+                      <h3  style="margin-bottom:0; margin-top: 185px; font-size: 15px; font-weight: 300 " >Is Registered</h3>
+                      {% if sitemapchild_record.isregistered %}
+                        <i class="fa fa-check-circle" style="color: #82fa84;"></i> <!-- Icon for True -->
+                      {% else %}
+                        <i class="fa fa-times-circle" style="color: #ff3d4d;"></i> <!-- Icon for False -->
+                      {% endif %}
+                  </div>
+                  <div style="margin-bottom: 25px">
+                    <h3  style="margin-bottom:0; font-size: 15px; font-weight: 300 "  >Is Processed</h3>
+                    {% if sitemapchild_record.isprocessed %}
+                      <i class="fa fa-check-circle" style="color: #82fa84;"></i> <!-- Icon for True -->
+                    {% else %}
+                      <i class="fa fa-times-circle" style="color: #ff3d4d;"></i> <!-- Icon for False -->
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+              <h2>Sitemap Parent</h2>
+              <div style="display: grid; grid-template-columns: auto auto; gap: 35px; align-items: start; margin-bottom: 30px">
+                <div>
+                  <h3 style="margin-bottom:0; font-size: 17px "  >Url</h3>
+                  <p>{{ sitemap_record.url }}</p>
+                  <h3 style="margin-bottom:0; font-size: 17px "  >Updated at</h3>
+                  <p>{{ sitemap_record.updatedat }}</p>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                    <h3 style="margin-bottom: 10px; font-size: 17px;">Is Registered</h3>
+                    {% if sitemap_record.isregistered %}
+                        <i class="fa fa-check-circle" style="color: #82fa84; font-size: 24px;"></i> <!-- Icon for True -->
+                    {% else %}
+                        <i class="fa fa-times-circle" style="color: #ff3d4d; font-size: 24px;"></i> <!-- Icon for False -->
+                    {% endif %}
+                    <h3 style="margin-bottom: 10px; margin-top: 20px; font-size: 17px;">Is Processed</h3>
+                    {% if sitemap_record.isprocessed %}
+                        <i class="fa fa-check-circle" style="color: #82fa84; font-size: 24px;"></i> <!-- Icon for True -->
+                    {% else %}
+                        <i class="fa fa-times-circle" style="color: #ff3d4d; font-size: 24px;"></i> <!-- Icon for False -->
+                    {% endif %}
+                </div>
+              </div>
+          {% endif %}
+        </form>
+    </div>
+</div>
+
+
+

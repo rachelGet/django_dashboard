@@ -1,0 +1,14 @@
+asgiref
+beautifulsoup4
+celery
+channels
+Django
+python-dotenv
+redis
+Requests
+django-environ
+daphne
+psycopg2-binary
+whitenoise
+gunicorn
+httpx
